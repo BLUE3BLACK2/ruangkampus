@@ -190,9 +190,9 @@ function RoomDetailContent() {
               <div className="flex h-72 items-center justify-center bg-slate-100 md:h-96">
                 {room.image ? (
                   <img
-                    src={room.image}
-                    alt={room.room_name}
-                    className="h-full w-full object-cover"
+                      src={`http://127.0.0.1:8000/storage/${room.image}`}
+                      alt={room.room_name}
+                      className="h-full w-full object-cover"
                   />
                 ) : (
                   <div className="text-center text-slate-400">

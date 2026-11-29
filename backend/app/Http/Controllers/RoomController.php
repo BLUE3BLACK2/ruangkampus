@@ -27,6 +27,10 @@ class RoomController extends Controller
 
         return Room::query()
             ->with('facilities')
+            ->withCount([
+                'reservations as approved_reservations_count' => fn ($q) =>
+                    $q->where('status', 'approved')
+            ])
             ->when($public, fn ($q) => $q->where('status', 'available'))
             ->when(filled($validated['search'] ?? null), function ($query) use ($validated, $codeOnly) {
                 $term = '%'.$validated['search'].'%';
@@ -55,6 +59,22 @@ class RoomController extends Controller
         return RoomResource::collection($this->indexQuery($request, true));
     }
 
+    public function popular()
+    {
+        $rooms = Room::query()
+            ->with('facilities')
+            ->withCount([
+                'reservations as approved_reservations_count' => fn ($q) =>
+                    $q->where('status', 'approved')
+            ])
+            ->where('status', 'available')
+            ->orderByDesc('approved_reservations_count')
+            ->take(3)
+            ->get();
+
+        return RoomResource::collection($rooms);
+    }
+
     /** Admin list. Same shape, so one component can render both. */
     public function adminIndex(Request $request)
     {
@@ -69,8 +89,13 @@ class RoomController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate($this->rules());
+
         $facilityIds = $validated['facilities'] ?? [];
         unset($validated['facilities']);
+
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('ruangan', 'public');
+        }
 
         $room = Room::create($validated);
         $room->facilities()->sync($facilityIds);
@@ -83,12 +108,19 @@ class RoomController extends Controller
     public function update(Request $request, Room $room): RoomResource
     {
         $validated = $request->validate($this->rules($room));
+
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('ruangan', 'public');
+        }
+
+        $facilityIds = $request->input('facilities');
+
         unset($validated['facilities']);
 
         $room->update($validated);
 
         if ($request->has('facilities')) {
-            $room->facilities()->sync($request->input('facilities') ?? []);
+            $room->facilities()->sync($facilityIds ?? []);
         }
 
         return RoomResource::make($room->load('facilities'));
@@ -131,7 +163,7 @@ class RoomController extends Controller
             'floor' => ['nullable', 'integer', 'between:0,255'],
             'capacity' => [$required, 'integer', 'between:1,1000'],
             'description' => ['nullable', 'string', 'max:5000'],
-            'image' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'status' => ['sometimes', Rule::in(Room::STATUSES)],
             'facilities' => ['sometimes', 'array', 'max:50'],
             'facilities.*' => ['integer', 'distinct', 'exists:facilities,id'],

@@ -653,7 +653,7 @@ export default function UsersClient() {
                     pengguna
                 </p>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2">
                     <button
                         onClick={() => setPage((current) => Math.max(1, current - 1))}
                         disabled={page <= 1 || loading}
@@ -675,32 +675,39 @@ export default function UsersClient() {
                     >
                         <ChevronRight size={17} />
                     </button>
+                </div>
 
-                    <form
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            handleGoToPage();
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                    <span className="text-sm text-slate-500">
+                        Pergi ke halaman:
+                    </span>
+
+                    <input
+                        type="number"
+                        min={1}
+                        max={meta.last_page}
+                        value={goToPage}
+                        onChange={(e) => setGoToPage(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter") handleGoToPage();
                         }}
-                        className="flex items-center gap-2"
-                    >
-                        <input
-                            type="number"
-                            min={1}
-                            max={meta.last_page}
-                            value={goToPage}
-                            onChange={(e) => setGoToPage(e.target.value)}
-                            placeholder="Halaman"
-                            className="w-20 rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-                        />
+                        placeholder="No. halaman"
+                        className="w-28 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                    />
 
-                        <button
-                            type="submit"
-                            disabled={loading || !goToPage}
-                            className="rounded-lg bg-[#087DEB] px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            Cari
-                        </button>
-                    </form>
+                    <button
+                        onClick={handleGoToPage}
+                        disabled={
+                            loading ||
+                            !goToPage ||
+                            Number(goToPage) < 1 ||
+                            Number(goToPage) > meta.last_page ||
+                            !Number.isInteger(Number(goToPage))
+                        }
+                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        Cari
+                    </button>
                 </div>
             </div>
 

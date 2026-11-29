@@ -23,6 +23,11 @@ interface Room {
   image: string | null;
   status: "available" | "maintenance" | "inactive";
   facilities: Facility[];
+  approved_reservations_count: number;
+}
+
+interface PopularRoom extends Room {
+  approved_reservations_count: number;
 }
 
 interface Pagination {
@@ -33,6 +38,8 @@ interface Pagination {
 
 export default function RoomsPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
+  const [popularRooms, setPopularRooms] = useState<Room[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [pagination, setPagination] = useState<Pagination>({
     current_page: 1,
@@ -95,6 +102,30 @@ export default function RoomsPage() {
   }, []);
 
   useEffect(() => {
+    const fetchPopularAndFavorites = async () => {
+      try {
+        const popularResponse = await api.get("/rooms/popular");
+        setPopularRooms(popularResponse.data.data);
+      } catch {
+        console.error("Gagal mengambil data ruangan populer.");
+      }
+
+      const token = localStorage.getItem("auth_token");
+
+      if (!token) return;
+
+      try {
+        const favoriteResponse = await api.get("/room-favorites");
+        setFavoriteIds(favoriteResponse.data.data);
+      } catch {
+        console.error("Gagal mengambil data favorit.");
+      }
+    };
+
+    fetchPopularAndFavorites();
+  }, []);
+
+  useEffect(() => {
     const timeout = setTimeout(() => {
       fetchRooms(1);
     }, 300);
@@ -102,13 +133,45 @@ export default function RoomsPage() {
     return () => clearTimeout(timeout);
   }, [fetchRooms, facilityId]);
 
-  const filteredRooms = rooms.filter((room) => {
-    if (!facilityId) return true;
+  const toggleFavorite = async (roomId: number) => {
+    if (!localStorage.getItem("auth_token")) {
+      setError("Silakan login terlebih dahulu untuk menggunakan favorit.");
+      return;
+    }
 
-    return room.facilities?.some(
-      (facility) => facility.id === Number(facilityId)
-    );
-  });
+    try {
+      await api.post(`/room-favorites/${roomId}/toggle`);
+
+      setFavoriteIds((prev) =>
+        prev.includes(roomId)
+          ? prev.filter((id) => id !== roomId)
+          : [...prev, roomId]
+      );
+
+      setError("");
+    } catch {
+      setError("Gagal memperbarui favorit.");
+    }
+  };
+
+  const filteredRooms = rooms
+    .filter((room) => {
+      if (!facilityId) return true;
+
+      return room.facilities?.some(
+        (facility) => facility.id === Number(facilityId)
+      );
+    })
+    .sort((a, b) => {
+      const aFavorite = favoriteIds.includes(a.id);
+      const bFavorite = favoriteIds.includes(b.id);
+
+      if (aFavorite !== bFavorite) {
+        return aFavorite ? -1 : 1;
+      }
+
+      return 0;
+    });
 
   const resetFilters = () => {
     setSearch("");
@@ -259,6 +322,57 @@ export default function RoomsPage() {
             </div>
           </div>
 
+          {/* Top 3 Ruangan Populer */}
+          {popularRooms.length > 0 && (
+            <section className="mt-8">
+              <div className="mb-5">
+                <span className="text-sm font-semibold text-blue-600">
+                  RUANGAN POPULER
+                </span>
+
+                <h2 className="mt-1 text-xl font-bold text-slate-900">
+                  Top 3 Ruangan
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-500">
+                  Ruangan dengan jumlah reservasi disetujui terbanyak.
+                </p>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                {popularRooms.map((room, index) => (
+                  <Link
+                    key={room.id}
+                    href={`/rooms/${room.id}`}
+                    className="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-bold text-blue-700">
+                        #{index + 1} Populer
+                      </span>
+
+                      <span className="text-sm font-medium text-blue-600">
+                        {room.approved_reservations_count} reservasi
+                      </span>
+                    </div>
+
+                    <h3 className="mt-3 text-lg font-bold text-slate-900">
+                      {room.room_name}
+                    </h3>
+
+                    <p className="mt-1 text-sm text-slate-500">
+                      {room.room_code} · {room.building}
+                    </p>
+
+                    <p className="mt-3 text-sm text-slate-600">
+                      Kapasitas {room.capacity} orang
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Results */}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-slate-900">
@@ -315,9 +429,9 @@ export default function RoomsPage() {
                   <div className="flex h-48 items-center justify-center bg-slate-100">
                     {room.image ? (
                       <img
-                        src={room.image}
-                        alt={room.room_name}
-                        className="h-full w-full object-cover"
+                          src={`http://127.0.0.1:8000/storage/${room.image}`}
+                          alt={room.room_name}
+                          className="h-full w-full object-cover"
                       />
                     ) : (
                       <div className="text-center text-slate-400">
@@ -349,17 +463,48 @@ export default function RoomsPage() {
                         </h3>
                       </div>
 
-                      <span
-                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
-                          room.status === "available"
-                            ? "bg-green-50 text-green-700"
-                            : room.status === "maintenance"
-                              ? "bg-amber-50 text-amber-700"
-                              : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {statusLabel(room.status)}
-                      </span>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleFavorite(room.id)}
+                          title={
+                            favoriteIds.includes(room.id)
+                              ? "Hapus dari favorit"
+                              : "Tambah ke favorit"
+                          }
+                          className={`rounded-lg border p-2 transition ${
+                            favoriteIds.includes(room.id)
+                              ? "border-pink-200 bg-pink-50 text-pink-600"
+                              : "border-slate-200 text-slate-400 hover:border-pink-200 hover:text-pink-500"
+                          }`}
+                        >
+                          <svg
+                            className="h-5 w-5"
+                            viewBox="0 0 24 24"
+                            fill={favoriteIds.includes(room.id) ? "currentColor" : "none"}
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 20.23l8.84-7.84a5.5 5.5 0 0 0 0-7.78Z"
+                            />
+                          </svg>
+                        </button>
+
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-medium ${
+                            room.status === "available"
+                              ? "bg-green-50 text-green-700"
+                              : room.status === "maintenance"
+                                ? "bg-amber-50 text-amber-700"
+                                : "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          {statusLabel(room.status)}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="mt-4 space-y-2 text-sm text-slate-500">

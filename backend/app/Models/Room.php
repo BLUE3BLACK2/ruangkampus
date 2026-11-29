@@ -46,4 +46,10 @@ class Room extends Model
             'facility_id'
         );
     }
+
+    public function favoritedByUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'room_favorites')
+            ->withTimestamps();
+    }
 }

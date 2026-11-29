@@ -10,6 +10,7 @@ use App\Http\Controllers\RoomController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RoomAssistantController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\RoomFavoriteController;
 
 Route::get('/test', function () {
     return response()->json([
@@ -29,6 +30,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/me', [AuthController::class, 'updateProfile']);
     Route::put('/me/password', [AuthController::class, 'updatePassword']);
 
+    // Room favorites
+    Route::get('/room-favorites', [RoomFavoriteController::class, 'index']);
+    Route::post('/room-favorites/{room}/toggle', [RoomFavoriteController::class, 'toggle']);
+
     // Reservations (pengguna yang login)
     Route::get('/reservations', [ReservationController::class, 'index']);
     Route::post('/reservations', [ReservationController::class, 'store']);
@@ -37,6 +42,7 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 // Public room routes
+Route::get('/rooms/popular', [RoomController::class, 'popular']);
 Route::get('/rooms', [RoomController::class, 'index']);
 Route::get('/rooms/{room}', [RoomController::class, 'show']);
 

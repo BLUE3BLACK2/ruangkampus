@@ -160,6 +160,8 @@ export default function RoomsClient() {
 
     const [selected, setSelected] = useState<Room | null>(null);
     const [form, setForm] = useState<RoomForm>(initialForm);
+    const [imageFile, setImageFile] = useState<File | null>(null);
+    const [imagePreview, setImagePreview] = useState("");
 
     const fetchRooms = useCallback(async () => {
         setLoading(true);
@@ -244,6 +246,8 @@ export default function RoomsClient() {
         setForm(initialForm);
         setModalType("create");
         setError("");
+        setImageFile(null);
+        setImagePreview("");
     };
 
     const openEdit = (room: Room) => {
@@ -261,6 +265,12 @@ export default function RoomsClient() {
         });
         setModalType("edit");
         setError("");
+        setImageFile(null);
+        setImagePreview(
+            room.image
+                ? `http://127.0.0.1:8000/storage/${room.image}`
+                : ""
+        );
     };
 
     const openDetail = (room: Room) => {
@@ -286,33 +296,47 @@ export default function RoomsClient() {
             return;
         }
 
-        const payload = {
-            room_code: form.room_code.trim(),
-            room_name: form.room_name.trim(),
-            building: form.building.trim(),
-            floor: form.floor === "" ? null : Number(form.floor),
-            capacity: Number(form.capacity),
-            description: form.description.trim() || null,
-            image: form.image.trim() || null,
-            status: form.status,
-            facilities: form.facilities,
-        };
+        const payload = new FormData();
+
+        payload.append("room_code", form.room_code.trim());
+        payload.append("room_name", form.room_name.trim());
+        payload.append("building", form.building.trim());
+        payload.append("floor", form.floor);
+        payload.append("capacity", String(Number(form.capacity)));
+        payload.append("description", form.description.trim());
+        payload.append("status", form.status);
+
+        form.facilities.forEach((id, index) => {
+            payload.append(`facilities[${index}]`, String(id));
+        });
+
+        if (imageFile) {
+            payload.append("image", imageFile);
+        }
 
         setSaving(true);
         setError("");
 
         try {
             if (modalType === "create") {
-                await api.post("/rooms", payload);
+                await api.post("/rooms", payload, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                });
                 setNotice("Ruangan berhasil ditambahkan.");
             } else if (modalType === "edit" && selected) {
-                await api.put(`/rooms/${selected.id}`, payload);
+                payload.append("_method", "PUT");
+
+                await api.post(`/rooms/${selected.id}`, payload, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                });
                 setNotice("Data ruangan berhasil diperbarui.");
             }
 
             setModalType(null);
             setSelected(null);
             setForm(initialForm);
+            setImageFile(null);
+            setImagePreview("");
             await fetchRooms();
         } catch (err) {
             setError(getErrorMessage(err));
@@ -1019,20 +1043,40 @@ export default function RoomsClient() {
 
                                 <div>
                                     <label className="mb-2 block text-sm font-semibold text-slate-700">
-                                        Path Gambar
+                                        Gambar Ruangan
                                     </label>
+
                                     <input
-                                        value={form.image}
-                                        onChange={(e) =>
-                                            setForm({ ...form, image: e.target.value })
-                                        }
-                                        placeholder="Contoh: rooms/lab-kom.jpg"
-                                        maxLength={255}
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0] || null;
+                                            setImageFile(file);
+
+                                            if (file) {
+                                                const reader = new FileReader();
+                                                reader.onloadend = () => {
+                                                    setImagePreview(reader.result as string);
+                                                };
+                                                reader.readAsDataURL(file);
+                                            }
+                                        }}
+                                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700"
                                     />
+
                                     <p className="mt-1 text-xs text-slate-400">
-                                        Masukkan path gambar jika sudah tersedia.
+                                        Format JPG, PNG, atau WEBP. Maksimal 2 MB.
                                     </p>
+
+                                    {imagePreview && (
+                                        <div className="mt-3">
+                                            <img
+                                                src={imagePreview}
+                                                alt="Preview gambar ruangan"
+                                                className="h-48 w-full rounded-xl border border-slate-200 object-cover"
+                                            />
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div>
