@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -133,7 +133,7 @@ export default function PredictionsClient() {
             {loading && (
                 <div className="rounded-2xl border border-slate-100 bg-white p-12 text-center shadow-sm">
                     <RefreshCw
-                        className="mx-auto mb-3 animate-spin text-blue-600"
+                        className="mx-auto mb-3 animate-spin text-violet-600"
                         size={28}
                     />
                     <p className="text-sm text-slate-500">
@@ -157,16 +157,16 @@ export default function PredictionsClient() {
             {!loading && data && !error && (
                 <>
                     {/* Forecast period */}
-                    <div className="rounded-2xl bg-gradient-to-r from-[#0756C9] to-[#087DEB] p-6 text-white shadow-lg shadow-blue-200/50">
+                    <div className="rounded-2xl bg-gradient-to-r from-[#5B21B6] to-[#6D28D9] p-6 text-white shadow-lg shadow-violet-200/50">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                                <p className="text-sm text-blue-100">
+                                <p className="text-sm text-violet-100">
                                     Periode Prediksi
                                 </p>
                                 <h2 className="mt-2 text-xl font-bold">
                                     7 Hari Mendatang
                                 </h2>
-                                <p className="mt-1 text-sm text-blue-100">
+                                <p className="mt-1 text-sm text-violet-100">
                                     {formatDate(data.forecast_period.start_date)}
                                     {" - "}
                                     {formatDate(data.forecast_period.end_date)}
@@ -182,7 +182,7 @@ export default function PredictionsClient() {
                     {/* Summary cards */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                                 <TrendingUp size={20} />
                             </div>
                             <p className="text-sm text-slate-500">
@@ -199,7 +199,7 @@ export default function PredictionsClient() {
                         </div>
 
                         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600">
+                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                                 <CalendarDays size={20} />
                             </div>
                             <p className="text-sm text-slate-500">
@@ -216,7 +216,7 @@ export default function PredictionsClient() {
                         </div>
 
                         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                                 <Database size={20} />
                             </div>
                             <p className="text-sm text-slate-500">
@@ -296,7 +296,7 @@ export default function PredictionsClient() {
                                                 <div
                                                     className={`h-full rounded-full transition-all ${
                                                         value !== null
-                                                            ? "bg-gradient-to-r from-blue-500 to-cyan-400"
+                                                            ? "bg-gradient-to-r from-violet-600 to-violet-500"
                                                             : "bg-slate-300"
                                                     }`}
                                                     style={{
@@ -316,13 +316,13 @@ export default function PredictionsClient() {
 
                     {/* Detail */}
                     {selectedPrediction && (
-                        <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
+                        <div className="rounded-2xl border border-violet-100 bg-violet-50 p-5">
                             <div className="flex items-start justify-between gap-3">
                                 <div>
-                                    <h3 className="font-bold text-blue-900">
+                                    <h3 className="font-bold text-violet-900">
                                         Detail Prediksi
                                     </h3>
-                                    <p className="mt-1 text-sm text-blue-800">
+                                    <p className="mt-1 text-sm text-violet-800">
                                         {selectedPrediction.day_name},{" "}
                                         {formatDate(selectedPrediction.date)}
                                     </p>
@@ -330,7 +330,7 @@ export default function PredictionsClient() {
 
                                 <button
                                     onClick={() => setSelectedPrediction(null)}
-                                    className="text-sm font-semibold text-blue-700 hover:text-blue-900"
+                                    className="text-sm font-semibold text-violet-700 hover:text-violet-900"
                                 >
                                     Tutup
                                 </button>
@@ -367,7 +367,7 @@ export default function PredictionsClient() {
 
                             {selectedPrediction.history_samples.length > 0 && (
                                 <div className="mt-4">
-                                    <p className="mb-2 text-sm font-semibold text-blue-900">
+                                    <p className="mb-2 text-sm font-semibold text-violet-900">
                                         Data Historis
                                     </p>
 
@@ -399,3 +399,4 @@ export default function PredictionsClient() {
         </div>
     );
 }
+

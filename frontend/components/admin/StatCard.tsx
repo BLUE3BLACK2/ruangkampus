@@ -22,17 +22,17 @@ export default function StatCard({
           {title}
         </p>
 
-        <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
+        <div className="rounded-xl bg-violet-50 p-3 text-[#6D28D9]">
           <Icon size={22} />
         </div>
       </div>
 
-      <h3 className="mt-4 text-2xl font-bold tracking-tight text-[#12345B] md:text-3xl">
+      <h3 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
         {value}
       </h3>
 
       <div className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
-        <TrendingUp size={15} className="text-blue-600" />
+        <TrendingUp size={15} className="text-[#6D28D9]" />
         <span>{description}</span>
       </div>
     </div>

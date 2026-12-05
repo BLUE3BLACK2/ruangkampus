@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useCallback, useState } from "react";
@@ -192,7 +192,7 @@ export default function RoomsPage() {
         {/* Header */}
         <div className="bg-white border-b border-slate-200">
           <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
-            <span className="text-sm font-semibold text-blue-600">
+            <span className="text-sm font-semibold text-[#6D28D9]">
               KATALOG RUANGAN
             </span>
 
@@ -222,7 +222,7 @@ export default function RoomsPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Nama, kode, atau gedung..."
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-black placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-black placeholder:text-slate-400 outline-none transition focus:border-[#6D28D9] focus:ring-2 focus:ring-violet-100"
                 />
               </div>
 
@@ -235,7 +235,7 @@ export default function RoomsPage() {
                 <select
                   value={capacity}
                   onChange={(e) => setCapacity(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-[#6D28D9]"
                 >
                   <option value="" className="bg-white text-slate-700">
                     Semua Kapasitas
@@ -267,7 +267,7 @@ export default function RoomsPage() {
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-[#6D28D9]"
                 >
                   <option value="" className="bg-white text-slate-700">
                     Semua Status
@@ -293,7 +293,7 @@ export default function RoomsPage() {
                 <select
                   value={facilityId}
                   onChange={(e) => setFacilityId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-[#6D28D9]"
                 >
                   <option value="" className="bg-white text-slate-700">
                     Semua Fasilitas
@@ -315,7 +315,7 @@ export default function RoomsPage() {
             <div className="mt-4 flex justify-end">
               <button
                 onClick={resetFilters}
-                className="text-sm font-medium text-blue-600 transition hover:text-blue-700"
+                className="text-sm font-medium text-[#6D28D9] transition hover:text-[#5B21B6]"
               >
                 Reset Filter
               </button>
@@ -326,7 +326,7 @@ export default function RoomsPage() {
           {popularRooms.length > 0 && (
             <section className="mt-8">
               <div className="mb-5">
-                <span className="text-sm font-semibold text-blue-600">
+                <span className="text-sm font-semibold text-[#6D28D9]">
                   RUANGAN POPULER
                 </span>
 
@@ -347,11 +347,19 @@ export default function RoomsPage() {
                     className="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-bold text-blue-700">
+                      <span
+                        className={`rounded-full px-3 py-1 text-sm font-bold ${
+                          index === 0
+                            ? "bg-amber-100 text-amber-700"
+                            : index === 1
+                              ? "bg-slate-200 text-slate-600"
+                              : "bg-orange-100 text-orange-800"
+                        }`}
+                      >
                         #{index + 1} Populer
                       </span>
 
-                      <span className="text-sm font-medium text-blue-600">
+                      <span className="text-sm font-medium text-[#6D28D9]">
                         {room.approved_reservations_count} reservasi
                       </span>
                     </div>
@@ -361,7 +369,7 @@ export default function RoomsPage() {
                     </h3>
 
                     <p className="mt-1 text-sm text-slate-500">
-                      {room.room_code} · {room.building}
+                      {room.room_code} Â· {room.building}
                     </p>
 
                     <p className="mt-3 text-sm text-slate-600">
@@ -454,7 +462,7 @@ export default function RoomsPage() {
                   <div className="p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-xs font-medium text-blue-600">
+                        <p className="text-xs font-medium text-[#6D28D9]">
                           {room.room_code}
                         </p>
 
@@ -545,7 +553,7 @@ export default function RoomsPage() {
 
                     <Link
                       href={`/rooms/${room.id}`}
-                      className="mt-5 block rounded-xl border border-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                      className="mt-5 block rounded-xl bg-[#A3E635] px-4 py-2.5 text-center text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C]"
                     >
                       Lihat Detail
                     </Link>
@@ -584,3 +592,7 @@ export default function RoomsPage() {
     </PublicLayout>
   );
 }
+
+
+
+

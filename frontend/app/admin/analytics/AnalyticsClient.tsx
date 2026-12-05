@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -222,7 +222,7 @@ export default function AnalyticsClient() {
         return (
             <div className="flex min-h-[400px] items-center justify-center">
                 <div className="flex flex-col items-center gap-3 text-gray-500">
-                    <RefreshCw className="animate-spin text-blue-600" size={30} />
+                    <RefreshCw className="animate-spin text-violet-600" size={30} />
                     <p className="text-sm">Memuat data Analytics...</p>
                 </div>
             </div>
@@ -240,7 +240,7 @@ export default function AnalyticsClient() {
 
                 <button
                     onClick={loadAnalytics}
-                    className="mt-5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                    className="mt-5 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700"
                 >
                     Coba Lagi
                 </button>
@@ -272,19 +272,19 @@ export default function AnalyticsClient() {
 
             {/* Data Information */}
             {overview && (
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm">
-                    <span className="font-semibold text-blue-800">
+                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-violet-100 bg-violet-50 px-4 py-3 text-sm">
+                    <span className="font-semibold text-violet-800">
                         {sourceLabel(overview.data_source)}
                     </span>
 
-                    <span className="text-blue-700">
+                    <span className="text-violet-700">
                         Periode:{" "}
                         {formatDate(overview.historical_period.start_date)}
                         {" - "}
                         {formatDate(overview.historical_period.end_date)}
                     </span>
 
-                    <span className="text-blue-600">
+                    <span className="text-violet-600">
                         Data berdasarkan reservasi approved
                     </span>
                 </div>
@@ -297,7 +297,7 @@ export default function AnalyticsClient() {
                     value={overview?.total_reservations ?? 0}
                     description="Seluruh reservasi terdaftar"
                     icon={CalendarDays}
-                    color="bg-blue-50 text-blue-600"
+                    color="bg-violet-50 text-violet-600"
                 />
 
                 <StatCard
@@ -305,7 +305,7 @@ export default function AnalyticsClient() {
                     value={overview?.total_participants ?? 0}
                     description="Akumulasi peserta reservasi approved"
                     icon={Users}
-                    color="bg-cyan-50 text-cyan-600"
+                    color="bg-violet-50 text-violet-600"
                 />
 
                 <StatCard
@@ -366,7 +366,7 @@ export default function AnalyticsClient() {
 
                                     <div className="flex h-full w-full items-end justify-center">
                                         <div
-                                            className="w-full max-w-10 rounded-t-lg bg-gradient-to-t from-blue-600 to-cyan-400 transition-all hover:opacity-80"
+                                            className="w-full max-w-10 rounded-t-lg bg-gradient-to-t from-violet-600 to-violet-400 transition-all hover:opacity-80"
                                             style={{
                                                 height: `${Math.max(height, 4)}%`,
                                             }}
@@ -425,14 +425,14 @@ export default function AnalyticsClient() {
                                             </p>
                                         </div>
 
-                                        <span className="text-sm font-bold text-blue-600">
+                                        <span className="text-sm font-bold text-violet-600">
                                             {room.total_reservations} reservasi
                                         </span>
                                     </div>
 
                                     <div className="h-2 overflow-hidden rounded-full bg-gray-100">
                                         <div
-                                            className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400"
+                                            className="h-full rounded-full bg-gradient-to-r from-violet-600 to-violet-400"
                                             style={{ width: `${percentage}%` }}
                                         />
                                     </div>
@@ -446,7 +446,7 @@ export default function AnalyticsClient() {
             {/* Predictions */}
             <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
                 <div className="mb-5 flex items-center gap-3">
-                    <div className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
+                    <div className="rounded-xl bg-violet-50 p-3 text-violet-600">
                         <Activity size={22} />
                     </div>
                     <div>
@@ -483,7 +483,7 @@ export default function AnalyticsClient() {
                                     {formatDate(item.date)}
                                 </p>
 
-                                <p className="mt-2 text-[10px] font-medium text-blue-600">
+                                <p className="mt-2 text-[10px] font-medium text-violet-600">
                                     {item.history_sample_count} sampel
                                 </p>
                             </div>
@@ -492,141 +492,8 @@ export default function AnalyticsClient() {
                 )}
             </div>
 
-            {/* AI Insights */}
-            <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 p-5 shadow-sm">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-3">
-                        <div className="rounded-xl bg-blue-100 p-3 text-blue-600">
-                            <Sparkles size={23} />
-                        </div>
-
-                        <div>
-                            <h2 className="font-bold text-[#172B4D]">
-                                AI Insights
-                            </h2>
-                            <p className="mt-1 text-sm text-gray-500">
-                                Dapatkan analisis penggunaan ruangan dari AI.
-                            </p>
-                        </div>
-                    </div>
-
-                    <button
-                        onClick={generateInsight}
-                        disabled={insightLoading}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        {insightLoading ? (
-                            <RefreshCw className="animate-spin" size={16} />
-                        ) : (
-                            <Sparkles size={16} />
-                        )}
-
-                        {insightLoading
-                            ? "Menganalisis..."
-                            : "Generate AI Insights"}
-                    </button>
-                </div>
-
-                {insight && (
-                    <div className="mt-5 rounded-xl border border-blue-100 bg-white p-5">
-                        <div className="mb-3 flex items-center gap-2">
-                            <Clock3 size={16} className="text-blue-600" />
-                            <span className="text-sm font-semibold text-gray-700">
-                                Hasil Analisis
-                            </span>
-                        </div>
-
-                        <p className="text-sm text-gray-600">
-                            {insight.message}
-                        </p>
-
-                        {insight.insight && (
-                            <>
-                                <div className="my-3 border-t border-gray-100" />
-
-                                <ReactMarkdown
-                                    remarkPlugins={[remarkGfm]}
-                                    components={{
-                                        h1: ({ children }) => (
-                                            <h1 className="mb-3 mt-5 text-xl font-bold text-[#172B4D]">
-                                                {children}
-                                            </h1>
-                                        ),
-                                        h2: ({ children }) => (
-                                            <h2 className="mb-3 mt-5 text-lg font-bold text-[#172B4D]">
-                                                {children}
-                                            </h2>
-                                        ),
-                                        h3: ({ children }) => (
-                                            <h3 className="mb-2 mt-4 text-base font-semibold text-[#172B4D]">
-                                                {children}
-                                            </h3>
-                                        ),
-                                        p: ({ children }) => (
-                                            <p className="mb-3 text-sm leading-7 text-gray-700">
-                                                {children}
-                                            </p>
-                                        ),
-                                        ul: ({ children }) => (
-                                            <ul className="mb-4 ml-5 list-disc space-y-2 text-sm leading-7 text-gray-700">
-                                                {children}
-                                            </ul>
-                                        ),
-                                        ol: ({ children }) => (
-                                            <ol className="mb-4 ml-5 list-decimal space-y-2 text-sm leading-7 text-gray-700">
-                                                {children}
-                                            </ol>
-                                        ),
-                                        li: ({ children }) => <li>{children}</li>,
-                                        strong: ({ children }) => (
-                                            <strong className="font-semibold text-gray-800">
-                                                {children}
-                                            </strong>
-                                        ),
-                                        blockquote: ({ children }) => (
-                                            <blockquote className="my-4 border-l-4 border-blue-300 pl-4 text-gray-600">
-                                                {children}
-                                            </blockquote>
-                                        ),
-                                        hr: () => <hr className="my-5 border-gray-200" />,
-                                        table: ({ children }) => (
-                                            <div className="my-4 overflow-x-auto">
-                                                <table className="w-full border-collapse text-sm">
-                                                    {children}
-                                                </table>
-                                            </div>
-                                        ),
-                                        thead: ({ children }) => (
-                                            <thead className="bg-gray-50">{children}</thead>
-                                        ),
-                                        th: ({ children }) => (
-                                            <th className="border border-gray-200 px-3 py-2 text-left font-semibold text-gray-700">
-                                                {children}
-                                            </th>
-                                        ),
-                                        td: ({ children }) => (
-                                            <td className="border border-gray-200 px-3 py-2 text-gray-600">
-                                                {children}
-                                            </td>
-                                        ),
-                                        code: ({ children }) => (
-                                            <code className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-blue-700">
-                                                {children}
-                                            </code>
-                                        ),
-                                    }}
-                                >
-                                    {insight.insight.content}
-                                </ReactMarkdown>
-
-                                <p className="mt-4 text-xs text-gray-400">
-                                    Model: {insight.insight.model}
-                                </p>
-                            </>
-                        )}
-                    </div>
-                )}
-            </div>
+            
         </div>
     );
 }
+
