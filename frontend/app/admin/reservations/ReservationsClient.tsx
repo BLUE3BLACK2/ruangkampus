@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -295,7 +295,7 @@ export default function ReservationsPage() {
             {/* Page Heading */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <p className="text-sm font-medium text-[#087DEB]">
+                    <p className="text-sm font-medium text-[#6D28D9]">
                         Administrasi
                     </p>
                     <h1 className="mt-1 text-2xl font-bold text-slate-800">
@@ -323,7 +323,7 @@ export default function ReservationsPage() {
                         label: "Total Reservasi",
                         value: summary.total,
                         icon: ClipboardList,
-                        color: "bg-blue-50 text-blue-600",
+                        color: "bg-violet-50 text-violet-600",
                     },
                     {
                         label: "Menunggu",
@@ -415,7 +415,7 @@ export default function ReservationsPage() {
                                         setPage(1);
                                     }}
                                     placeholder="Cari kode atau pemohon..."
-                                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                     
                                 />
                             </div>
@@ -431,7 +431,7 @@ export default function ReservationsPage() {
                                         setStatus(e.target.value);
                                         setPage(1);
                                     }}
-                                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-sm text-slate-600 outline-none focus:border-blue-400 sm:w-44"
+                                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-sm text-slate-600 outline-none focus:border-violet-400 sm:w-44"
                                 >
                                     {statusOptions.map((option) => (
                                         <option key={option.value} value={option.value}>
@@ -453,7 +453,7 @@ export default function ReservationsPage() {
                                         setDate(e.target.value);
                                         setPage(1);
                                     }}
-                                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-600 outline-none focus:border-blue-400 sm:w-44"
+                                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-600 outline-none focus:border-violet-400 sm:w-44"
                                 />
                             </div>
                         </div>
@@ -462,7 +462,7 @@ export default function ReservationsPage() {
                     {isFiltered && (
                         <button
                             onClick={resetFilters}
-                            className="mt-3 text-xs font-semibold text-blue-600 hover:text-blue-800"
+                            className="mt-3 text-xs font-semibold text-violet-600 hover:text-violet-800"
                         >
                             Reset filter
                         </button>
@@ -490,7 +490,7 @@ export default function ReservationsPage() {
                                     <td colSpan={7} className="px-5 py-16 text-center">
                                         <RefreshCw
                                             size={24}
-                                            className="mx-auto animate-spin text-blue-500"
+                                            className="mx-auto animate-spin text-violet-500"
                                         />
                                         <p className="mt-3 text-sm text-slate-500">
                                             Memuat data reservasi...
@@ -572,7 +572,7 @@ export default function ReservationsPage() {
                                                 <button
                                                     onClick={() => openModal(reservation, "detail")}
                                                     title="Lihat detail"
-                                                    className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                                    className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600"
                                                 >
                                                     <Eye size={16} />
                                                 </button>
@@ -664,7 +664,7 @@ export default function ReservationsPage() {
                                 if (e.key === "Enter") handleGoToPage();
                             }}
                             placeholder="No. halaman"
-                            className="w-28 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                            className="w-28 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                         />
 
                         <button
@@ -676,8 +676,7 @@ export default function ReservationsPage() {
                                 Number(goToPage) > meta.last_page ||
                                 !Number.isInteger(Number(goToPage))
                             }
-                            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
+                            className="rounded-lg bg-[#A3E635] px-4 py-2 text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C] disabled:cursor-not-allowed disabled:opacity-40"                        >
                             Cari
                         </button>
                     </div>
@@ -828,7 +827,7 @@ export default function ReservationsPage() {
                                                 : "Apakah kamu yakin ingin menolak reservasi ini?"}
                                         </p>
                                         <p className="mt-1 text-xs opacity-80">
-                                            {selected.reservation_code} ·{" "}
+                                            {selected.reservation_code} Â·{" "}
                                             {selected.user?.name || "Pemohon"}
                                         </p>
                                     </div>
@@ -856,7 +855,7 @@ export default function ReservationsPage() {
                                                     ? "Tuliskan alasan penolakan..."
                                                     : "Tambahkan catatan jika diperlukan..."
                                             }
-                                            className="w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700 placeholder:text-slate-400 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                            className="w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700 placeholder:text-slate-400 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                         />
                                         <p className="mt-1 text-right text-xs text-slate-400">
                                             {adminNotes.length}/1000 karakter
@@ -902,3 +901,4 @@ export default function ReservationsPage() {
         </div>
     );
 }
+

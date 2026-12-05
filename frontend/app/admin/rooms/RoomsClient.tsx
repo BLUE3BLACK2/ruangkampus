@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -397,7 +397,7 @@ export default function RoomsClient() {
             {/* Heading */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <p className="text-sm font-medium text-[#087DEB]">
+                    <p className="text-sm font-medium text-[#6D28D9]">
                         Administrasi
                     </p>
                     <h1 className="mt-1 text-2xl font-bold text-slate-800">
@@ -423,7 +423,7 @@ export default function RoomsClient() {
 
                     <button
                         onClick={openCreate}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#087DEB] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#6D28D9] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
                     >
                         <Plus size={17} />
                         Tambah Ruangan
@@ -438,7 +438,7 @@ export default function RoomsClient() {
                         label: "Total Ruangan",
                         value: meta.total,
                         icon: DoorOpen,
-                        color: "bg-blue-50 text-blue-600",
+                        color: "bg-violet-50 text-violet-600",
                     },
                     {
                         label: "Tersedia (halaman ini)",
@@ -526,7 +526,7 @@ export default function RoomsClient() {
                                         setPage(1);
                                     }}
                                     placeholder="Cari kode, nama, gedung..."
-                                    className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                    className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                 />
                             </div>
 
@@ -541,7 +541,7 @@ export default function RoomsClient() {
                                         setStatus(e.target.value);
                                         setPage(1);
                                     }}
-                                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-sm text-slate-600 outline-none focus:border-blue-400 sm:w-44"
+                                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-sm text-slate-600 outline-none focus:border-violet-400 sm:w-44"
                                 >
                                     <option value="">Semua Status</option>
                                     <option value="available">Tersedia</option>
@@ -559,7 +559,7 @@ export default function RoomsClient() {
                                     setPage(1);
                                 }}
                                 placeholder="Min. kapasitas"
-                                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 sm:w-36"
+                                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 sm:w-36"
                             />
                         </div>
                     </div>
@@ -567,7 +567,7 @@ export default function RoomsClient() {
                     {isFiltered && (
                         <button
                             onClick={resetFilters}
-                            className="mt-3 text-xs font-semibold text-blue-600 hover:text-blue-800"
+                            className="mt-3 text-xs font-semibold text-violet-600 hover:text-violet-800"
                         >
                             Reset filter
                         </button>
@@ -593,7 +593,7 @@ export default function RoomsClient() {
                                     <td colSpan={6} className="px-5 py-16 text-center">
                                         <RefreshCw
                                             size={24}
-                                            className="mx-auto animate-spin text-blue-500"
+                                            className="mx-auto animate-spin text-violet-500"
                                         />
                                         <p className="mt-3 text-sm text-slate-500">
                                             Memuat data ruangan...
@@ -652,7 +652,7 @@ export default function RoomsClient() {
                                                     room.facilities.slice(0, 2).map((facility) => (
                                                         <span
                                                             key={facility.id}
-                                                            className="rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700"
+                                                            className="rounded-md bg-violet-50 px-2 py-1 text-xs font-medium text-violet-700"
                                                         >
                                                             {facility.name}
                                                         </span>
@@ -680,7 +680,7 @@ export default function RoomsClient() {
                                                 <button
                                                     onClick={() => openDetail(room)}
                                                     title="Detail"
-                                                    className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                                    className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600"
                                                 >
                                                     <Eye size={16} />
                                                 </button>
@@ -688,7 +688,7 @@ export default function RoomsClient() {
                                                 <button
                                                     onClick={() => openEdit(room)}
                                                     title="Edit"
-                                                    className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                                    className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600"
                                                 >
                                                     <Pencil size={16} />
                                                 </button>
@@ -767,7 +767,7 @@ export default function RoomsClient() {
                                 if (e.key === "Enter") handleGoToPage();
                             }}
                             placeholder="No. halaman"
-                            className="w-28 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                            className="w-28 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                         />
 
                         <button
@@ -779,7 +779,7 @@ export default function RoomsClient() {
                                 Number(goToPage) > meta.last_page ||
                                 !Number.isInteger(Number(goToPage))
                             }
-                            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-lg bg-[#A3E635] px-4 py-2 text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C] disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             Cari
                         </button>
@@ -879,7 +879,7 @@ export default function RoomsClient() {
                                             selected.facilities.map((facility) => (
                                                 <span
                                                     key={facility.id}
-                                                    className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700"
+                                                    className="rounded-lg bg-violet-50 px-3 py-2 text-sm font-medium text-violet-700"
                                                 >
                                                     {facility.name}
                                                 </span>
@@ -910,7 +910,7 @@ export default function RoomsClient() {
                                         Apakah kamu yakin ingin menghapus ruangan ini?
                                     </p>
                                     <p className="mt-1 text-xs">
-                                        {selected.room_code} · {selected.room_name}
+                                        {selected.room_code} Â· {selected.room_name}
                                     </p>
                                 </div>
                                 <p className="text-sm leading-relaxed text-slate-500">
@@ -938,7 +938,7 @@ export default function RoomsClient() {
                                             }
                                             placeholder="Contoh: R-101"
                                             maxLength={20}
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                         />
                                     </div>
 
@@ -952,7 +952,7 @@ export default function RoomsClient() {
                                                 setForm({ ...form, room_name: e.target.value })
                                             }
                                             placeholder="Nama ruangan"
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                         />
                                     </div>
 
@@ -966,7 +966,7 @@ export default function RoomsClient() {
                                                 setForm({ ...form, building: e.target.value })
                                             }
                                             placeholder="Contoh: Gedung A"
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                         />
                                     </div>
 
@@ -983,7 +983,7 @@ export default function RoomsClient() {
                                                 setForm({ ...form, floor: e.target.value })
                                             }
                                             placeholder="Contoh: 2"
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                         />
                                     </div>
 
@@ -1000,7 +1000,7 @@ export default function RoomsClient() {
                                                 setForm({ ...form, capacity: e.target.value })
                                             }
                                             placeholder="Jumlah orang"
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                         />
                                     </div>
 
@@ -1016,7 +1016,7 @@ export default function RoomsClient() {
                                                     status: e.target.value as RoomStatus,
                                                 })
                                             }
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-400"
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-violet-400"
                                         >
                                             <option value="available">Tersedia</option>
                                             <option value="maintenance">Pemeliharaan</option>
@@ -1037,7 +1037,7 @@ export default function RoomsClient() {
                                             setForm({ ...form, description: e.target.value })
                                         }
                                         placeholder="Deskripsi ruangan..."
-                                        className="w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                        className="w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                     />
                                 </div>
 
@@ -1105,7 +1105,7 @@ export default function RoomsClient() {
                                                         type="checkbox"
                                                         checked={form.facilities.includes(facility.id)}
                                                         onChange={() => toggleFacility(facility.id)}
-                                                        className="h-4 w-4 rounded border-slate-300 accent-blue-600"
+                                                        className="h-4 w-4 rounded border-slate-300 accent-violet-600"
                                                     />
                                                     {facility.name}
                                                 </label>
@@ -1129,7 +1129,7 @@ export default function RoomsClient() {
                                 <button
                                     onClick={handleSave}
                                     disabled={saving}
-                                    className="rounded-xl bg-[#087DEB] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+                                    className="rounded-xl bg-[#6D28D9] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:opacity-50"
                                 >
                                     {saving
                                         ? "Menyimpan..."
@@ -1153,3 +1153,4 @@ export default function RoomsClient() {
         </div>
     );
 }
+

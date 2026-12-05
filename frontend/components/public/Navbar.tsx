@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useState } from "react";
@@ -24,55 +24,40 @@ export default function Navbar() {
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+
   const navClass = (href: string) =>
-    `text-sm font-medium transition ${
+    `rounded-full px-5 py-2 text-sm font-medium transition ${
       isActive(href)
-        ? "text-blue-600"
-        : "text-slate-600 hover:text-blue-600"
+        ? "bg-[#A3E635] text-black"
+        : "text-white/90 hover:text-[#A3E635]"
     }`;
+
 
   const mobileNavClass = (href: string) =>
     `block rounded-xl px-4 py-3 text-sm font-medium transition ${
       isActive(href)
-        ? "bg-blue-50 text-blue-600"
-        : "text-slate-600 hover:bg-slate-50 hover:text-blue-600"
+        ? "bg-[#A3E635] text-[#1E293B]"
+        : "text-white/90 hover:bg-white/10 hover:text-white"
     }`;
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-8">
+    <nav className="sticky top-0 z-50 bg-transparent px-4 pt-4">
+      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between rounded-full bg-[#6D28D9] px-6 py-3 shadow-lg lg:px-8">
         {/* Logo */}
         <Link
           href="/"
           onClick={closeMobileMenu}
           className="flex items-center gap-2"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="h-5 w-5"
-            >
-              <path d="M3 21h18" />
-              <path d="M5 21V7l7-4 7 4v14" />
-              <path d="M9 21v-6h6v6" />
-              <path d="M9 9h.01" />
-              <path d="M15 9h.01" />
-            </svg>
-          </div>
-
-          <span className="text-lg font-bold tracking-tight text-slate-900">
-            Ruang<span className="text-blue-600">Kuliah</span>
+          <span className="text-lg font-bold tracking-tight text-white">
+            Ruang<span className="text-[#A3E635]">Kuliah</span>
           </span>
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-1 p-1.5 md:flex">
           <Link href="/" className={navClass("/")}>
             Beranda
           </Link>
@@ -103,13 +88,13 @@ export default function Navbar() {
             <div className="h-9 w-20 animate-pulse rounded-lg bg-slate-100" />
           ) : user ? (
             <>
-              <span className="text-sm font-medium text-slate-700">
+              <span className="text-sm font-medium text-white">
                 {user.name}
               </span>
 
               <button
                 onClick={handleLogout}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                className="rounded-lg border border-white/30 px-4 py-2 text-sm font-medium text-white transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
               >
                 Logout
               </button>
@@ -118,14 +103,14 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:text-blue-600"
+                className="rounded-lg px-4 py-2 text-sm font-medium text-white transition hover:text-[#A3E635]"
               >
                 Login
               </Link>
 
               <Link
                 href="/register"
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700"
+                className="rounded-lg bg-[#A3E635] px-4 py-2 text-sm font-medium text-[#1E293B] shadow-sm transition hover:bg-[#95D52C]"
               >
                 Daftar
               </Link>
@@ -137,7 +122,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50 md:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/30 text-white transition hover:bg-white/10 md:hidden"
           aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
           aria-expanded={mobileMenuOpen}
         >
@@ -172,7 +157,7 @@ export default function Navbar() {
 
       {/* Mobile Navigation */}
       {mobileMenuOpen && (
-        <div className="border-t border-slate-200 bg-white px-6 py-4 md:hidden">
+        <div className="mt-3 rounded-3xl border border-white/10 bg-[#6D28D9] px-6 py-4 shadow-lg md:hidden">
           <div className="flex flex-col gap-2">
             <Link
               href="/"
@@ -211,12 +196,12 @@ export default function Navbar() {
             )}
           </div>
 
-          <div className="mt-4 border-t border-slate-100 pt-4">
+          <div className="mt-4 border-t border-white/20 pt-4">
             {loading ? (
               <div className="h-9 animate-pulse rounded-lg bg-slate-100" />
             ) : user ? (
               <div className="flex flex-col gap-3">
-                <span className="text-sm font-medium text-slate-700">
+                <span className="text-sm font-medium text-white">
                   {user.name}
                 </span>
 
@@ -232,7 +217,7 @@ export default function Navbar() {
                 <Link
                   href="/login"
                   onClick={closeMobileMenu}
-                  className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                  className="flex-1 rounded-xl border border-white/30 px-4 py-3 text-center text-sm font-medium text-white transition hover:bg-white/10"
                 >
                   Login
                 </Link>
@@ -240,7 +225,7 @@ export default function Navbar() {
                 <Link
                   href="/register"
                   onClick={closeMobileMenu}
-                  className="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-medium text-white transition hover:bg-blue-700"
+                  className="flex-1 rounded-xl bg-[#A3E635] px-4 py-3 text-center text-sm font-medium text-[#1E293B] transition hover:bg-[#95D52C]"
                 >
                   Daftar
                 </Link>
@@ -252,3 +237,5 @@ export default function Navbar() {
     </nav>
   );
 }
+
+

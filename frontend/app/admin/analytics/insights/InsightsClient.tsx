@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useState } from "react";
@@ -102,7 +102,7 @@ export default function InsightsClient() {
             </div>
 
             {/* Introduction */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0756C9] to-[#087DEB] p-6 text-white shadow-lg shadow-blue-200/50">
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#5B21B6] to-[#6D28D9] p-6 text-white shadow-lg shadow-violet-200/50">
                 <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="max-w-xl">
                         <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15">
@@ -113,7 +113,7 @@ export default function InsightsClient() {
                             Analisis Cerdas RuangKuliah
                         </h2>
 
-                        <p className="mt-2 text-sm leading-relaxed text-blue-100">
+                        <p className="mt-2 text-sm leading-relaxed text-violet-100">
                             Gunakan AI untuk menganalisis data reservasi,
                             memahami pola penggunaan ruangan, dan mendapatkan
                             rekomendasi berdasarkan statistik serta prediksi
@@ -124,7 +124,7 @@ export default function InsightsClient() {
                     <button
                         onClick={generateInsights}
                         disabled={loading}
-                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-700 shadow-md transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-violet-700 shadow-md transition hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         {loading ? (
                             <RefreshCw size={18} className="animate-spin" />
@@ -151,7 +151,7 @@ export default function InsightsClient() {
             {/* Empty state */}
             {!data && !loading && !error && (
                 <div className="rounded-2xl border border-slate-100 bg-white px-6 py-14 text-center shadow-sm">
-                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
                         <BrainCircuit size={32} />
                     </div>
 
@@ -171,7 +171,7 @@ export default function InsightsClient() {
             {loading && (
                 <div className="rounded-2xl border border-slate-100 bg-white p-12 text-center shadow-sm">
                     <BrainCircuit
-                        className="mx-auto mb-4 animate-pulse text-blue-600"
+                        className="mx-auto mb-4 animate-pulse text-violet-600"
                         size={38}
                     />
                     <h3 className="font-semibold text-slate-800">
@@ -266,7 +266,7 @@ export default function InsightsClient() {
                         <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
                             <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                                         <Sparkles size={21} />
                                     </div>
                                     <div>
@@ -329,7 +329,7 @@ export default function InsightsClient() {
                                             </strong>
                                         ),
                                         blockquote: ({ children }) => (
-                                            <blockquote className="my-4 border-l-4 border-blue-300 bg-blue-50 px-4 py-3 text-slate-600">
+                                            <blockquote className="my-4 border-l-4 border-violet-300 bg-violet-50 px-4 py-3 text-slate-600">
                                                 {children}
                                             </blockquote>
                                         ),
@@ -359,7 +359,7 @@ export default function InsightsClient() {
                                             </td>
                                         ),
                                         code: ({ children }) => (
-                                            <code className="rounded bg-slate-100 px-1.5 py-0.5 text-sm text-blue-700">
+                                            <code className="rounded bg-slate-100 px-1.5 py-0.5 text-sm text-violet-700">
                                                 {children}
                                             </code>
                                         ),
@@ -394,7 +394,7 @@ export default function InsightsClient() {
                                                 </p>
                                             </div>
 
-                                            <span className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-bold text-blue-700">
+                                            <span className="rounded-lg bg-violet-50 px-3 py-2 text-sm font-bold text-violet-700">
                                                 {room.total_reservations} reservasi
                                             </span>
                                         </div>
@@ -411,7 +411,7 @@ export default function InsightsClient() {
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="flex items-center gap-3">
-                                <Database className="text-blue-600" size={19} />
+                                <Database className="text-violet-600" size={19} />
                                 <div>
                                     <p className="text-xs text-slate-400">
                                         Sumber Data
@@ -423,7 +423,7 @@ export default function InsightsClient() {
                             </div>
 
                             <div className="flex items-center gap-3">
-                                <Clock className="text-blue-600" size={19} />
+                                <Clock className="text-violet-600" size={19} />
                                 <div>
                                     <p className="text-xs text-slate-400">
                                         Dasar Analisis
@@ -440,3 +440,4 @@ export default function InsightsClient() {
         </div>
     );
 }
+

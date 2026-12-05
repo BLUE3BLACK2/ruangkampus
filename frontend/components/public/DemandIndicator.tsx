@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useState } from "react";
@@ -85,7 +85,7 @@ export default function DemandIndicator() {
         {/* Heading */}
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="inline-flex rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+            <span className="inline-flex rounded-full border border-violet-100 bg-violet-50 px-3 py-1 text-xs font-semibold text-[#6D28D9]">
               Smart Insight
             </span>
 
@@ -101,7 +101,7 @@ export default function DemandIndicator() {
           </div>
 
           <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-[#6D28D9]">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -150,7 +150,7 @@ export default function DemandIndicator() {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.8"
-                  className="h-5 w-5 text-slate-300 transition group-hover:text-blue-500"
+                  className="h-5 w-5 text-slate-300 transition group-hover:text-[#6D28D9]"
                 >
                   <path d="M3 3v18h18" />
                   <path d="m7 14 4-4 4 3 5-6" />
@@ -197,7 +197,7 @@ export default function DemandIndicator() {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.8"
-                  className="mt-0.5 h-4 w-4 shrink-0 text-blue-600"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#6D28D9]"
                 >
                   <path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z" />
                   <path d="m9 12 2 2 4-4" />
@@ -212,7 +212,7 @@ export default function DemandIndicator() {
         </div>
 
         {/* Data Status */}
-        <div className="mt-6 rounded-xl border border-blue-100 bg-blue-50/70 p-5">
+        <div className="mt-6 rounded-xl border border-violet-100 bg-violet-50/70 p-5">
           <div className="flex items-start gap-3">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -220,7 +220,7 @@ export default function DemandIndicator() {
               fill="none"
               stroke="currentColor"
               strokeWidth="1.8"
-              className="mt-0.5 h-5 w-5 shrink-0 text-blue-600"
+              className="mt-0.5 h-5 w-5 shrink-0 text-[#6D28D9]"
             >
               <circle cx="12" cy="12" r="10" />
               <path d="M12 8h.01M11 12h1v4h1" />
@@ -247,13 +247,13 @@ export default function DemandIndicator() {
 
               {!loading && !error && data && (
                 <p className="mt-2 text-xs leading-5 text-slate-500">
-                  Jam operasional: {data.operating_hours.start} –{" "}
+                  Jam operasional: {data.operating_hours.start} â€“{" "}
                   {data.operating_hours.end}
                   {data.observation_period.start_date &&
                     data.observation_period.end_date && (
                       <>
                         {" "} | Periode pengamatan:{" "}
-                        {data.observation_period.start_date} –{" "}
+                        {data.observation_period.start_date} â€“{" "}
                         {data.observation_period.end_date}
                       </>
                     )}
@@ -272,3 +272,4 @@ export default function DemandIndicator() {
     </section>
   );
 }
+

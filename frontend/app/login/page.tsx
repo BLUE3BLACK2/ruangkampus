@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useState } from "react";
@@ -69,15 +69,14 @@ export default function LoginPage() {
         <GuestGuard>
             <main className="flex min-h-screen bg-white">
                 {/* Left Section */}
-                <section className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0756C9] via-[#087DEB] to-[#18A6E8] p-12 text-white lg:flex">
+                <section className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#5B21B6] via-[#6D28D9] to-[#8B5CF6] p-12 text-white lg:flex">
                     <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full border-[50px] border-white/10" />
                     <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
 
-                    <Link href="/" className="relative z-10 flex items-center gap-3">
-                        <div className="rounded-xl bg-white/15 p-3">
-                            <Building2 size={28} />
-                        </div>
-                        <span className="text-2xl font-bold">RuangKuliah</span>
+                    <Link href="/" className="relative z-10">
+                    <span className="text-2xl font-bold tracking-tight text-white">
+                        Ruang<span className="text-[#A3E635]">Kuliah</span>
+                    </span>
                     </Link>
 
                     <div className="relative z-10 max-w-lg">
@@ -92,14 +91,14 @@ export default function LoginPage() {
                             Mudahkan Aktivitas.
                         </h1>
 
-                        <p className="mt-6 text-lg leading-relaxed text-blue-50">
+                        <p className="mt-6 text-lg leading-relaxed text-violet-50">
                             Satu platform untuk mengelola peminjaman ruang
                             perkuliahan dengan lebih mudah, teratur, dan efisien.
                         </p>
                     </div>
 
-                    <p className="relative z-10 text-sm text-blue-100">
-                        Â© 2026 RuangKuliah. Sistem Reservasi Ruang Kampus.
+                    <p className="relative z-10 text-sm text-violet-100">
+                        Ã‚© 2026 RuangKuliah. Sistem Reservasi Ruang Kampus.
                     </p>
                 </section>
 
@@ -107,14 +106,15 @@ export default function LoginPage() {
                 <section className="flex w-full items-center justify-center px-6 py-12 lg:w-1/2">
                     <div className="w-full max-w-md">
                         <div className="mb-10 lg:hidden">
-                            <Link href="/" className="flex items-center gap-3 text-[#0756C9]">
-                                <Building2 size={30} />
-                                <span className="text-2xl font-bold">RuangKuliah</span>
-                            </Link>
+                        <Link href="/" className="inline-block">
+                            <span className="text-2xl font-bold tracking-tight text-[#6D28D9]">
+                            Ruang<span className="text-[#A3E635]">Kuliah</span>
+                            </span>
+                        </Link>
                         </div>
 
                         <div className="mb-8">
-                            <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-[#087DEB]">
+                            <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-[#6D28D9]">
                                 Selamat Datang
                             </p>
                             <h2 className="text-3xl font-bold text-slate-800">
@@ -138,7 +138,7 @@ export default function LoginPage() {
                                         onChange={(e) => setEmail(e.target.value)}
                                         placeholder="nama@email.com"
                                         required
-                                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-sm text-slate-800 outline-none transition focus:border-[#087DEB] focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-sm text-slate-800 outline-none transition focus:border-[#6D28D9] focus:bg-white focus:ring-4 focus:ring-violet-100"
                                     />
                                 </div>
                             </div>
@@ -155,7 +155,7 @@ export default function LoginPage() {
                                         onChange={(e) => setPassword(e.target.value)}
                                         placeholder="Masukkan password"
                                         required
-                                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-12 text-sm text-slate-800 outline-none transition focus:border-[#087DEB] focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-12 text-sm text-slate-800 outline-none transition focus:border-[#6D28D9] focus:bg-white focus:ring-4 focus:ring-violet-100"
                                     />
                                     <button
                                         type="button"
@@ -184,7 +184,7 @@ export default function LoginPage() {
                             <button
                                 type="submit"
                                 disabled={loading || !turnstileToken}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0756C9] to-[#087DEB] py-3.5 font-semibold text-white shadow-lg shadow-blue-200 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#A3E635] py-3.5 font-semibold text-[#1E293B] shadow-lg shadow-lime-200 transition hover:bg-[#95D52C] disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {loading ? "Memproses..." : "Masuk"}
                                 {!loading && <ArrowRight size={19} />}
@@ -196,7 +196,7 @@ export default function LoginPage() {
                                     Belum memiliki akun?{" "}
                                     <Link
                                         href="/register"
-                                        className="font-semibold text-[#087DEB] hover:underline"
+                                        className="font-semibold text-[#6D28D9] hover:underline"
                                     >
                                         Daftar sekarang
                                     </Link>
@@ -215,3 +215,4 @@ export default function LoginPage() {
 
     );
 }
+

@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -79,7 +79,7 @@ const roleLabels: Record<UserRole, string> = {
 
 const roleStyles: Record<UserRole, string> = {
     admin: "bg-purple-50 text-purple-700 ring-purple-200",
-    mahasiswa: "bg-blue-50 text-blue-700 ring-blue-200",
+    mahasiswa: "bg-violet-50 text-violet-700 ring-violet-200",
     dosen: "bg-emerald-50 text-emerald-700 ring-emerald-200",
 };
 
@@ -351,7 +351,7 @@ export default function UsersClient() {
             {/* Heading */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <p className="text-sm font-medium text-[#087DEB]">
+                    <p className="text-sm font-medium text-[#6D28D9]">
                         Administrasi
                     </p>
                     <h1 className="mt-1 text-2xl font-bold text-slate-800">
@@ -377,7 +377,7 @@ export default function UsersClient() {
 
                     <button
                         onClick={openCreate}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#087DEB] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#6D28D9] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
                     >
                         <Plus size={17} />
                         Tambah Pengguna
@@ -392,7 +392,7 @@ export default function UsersClient() {
                         label: "Total Pengguna",
                         value: meta.total,
                         icon: Users,
-                        color: "bg-blue-50 text-blue-600",
+                        color: "bg-violet-50 text-violet-600",
                     },
                     {
                         label: "Admin (halaman ini)",
@@ -404,7 +404,7 @@ export default function UsersClient() {
                         label: "Mahasiswa (halaman ini)",
                         value: totalStudents,
                         icon: GraduationCap,
-                        color: "bg-blue-50 text-blue-600",
+                        color: "bg-violet-50 text-violet-600",
                     },
                     {
                         label: "Dosen (halaman ini)",
@@ -480,7 +480,7 @@ export default function UsersClient() {
                                         setPage(1);
                                     }}
                                     placeholder="Cari nama, email, NIM, NIP..."
-                                    className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                    className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                 />
                             </div>
 
@@ -495,7 +495,7 @@ export default function UsersClient() {
                                         setRole(e.target.value);
                                         setPage(1);
                                     }}
-                                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-sm text-slate-600 outline-none focus:border-blue-400 sm:w-44"
+                                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-sm text-slate-600 outline-none focus:border-violet-400 sm:w-44"
                                 >
                                     <option value="">Semua Role</option>
                                     <option value="admin">Admin</option>
@@ -509,7 +509,7 @@ export default function UsersClient() {
                     {isFiltered && (
                         <button
                             onClick={resetFilters}
-                            className="mt-3 text-xs font-semibold text-blue-600 hover:text-blue-800"
+                            className="mt-3 text-xs font-semibold text-violet-600 hover:text-violet-800"
                         >
                             Reset filter
                         </button>
@@ -535,7 +535,7 @@ export default function UsersClient() {
                                     <td colSpan={6} className="px-5 py-16 text-center">
                                         <RefreshCw
                                             size={24}
-                                            className="mx-auto animate-spin text-blue-500"
+                                            className="mx-auto animate-spin text-violet-500"
                                         />
                                         <p className="mt-3 text-sm text-slate-500">
                                             Memuat data pengguna...
@@ -565,7 +565,7 @@ export default function UsersClient() {
                                     >
                                         <td className="px-5 py-4">
                                             <div className="flex items-center gap-3">
-                                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-sm font-bold text-blue-600">
+                                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-bold text-violet-600">
                                                     {user.name.charAt(0).toUpperCase()}
                                                 </div>
                                                 <div className="min-w-0">
@@ -608,7 +608,7 @@ export default function UsersClient() {
                                                 <button
                                                     onClick={() => openDetail(user)}
                                                     title="Detail"
-                                                    className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                                    className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600"
                                                 >
                                                     <Eye size={16} />
                                                 </button>
@@ -616,7 +616,7 @@ export default function UsersClient() {
                                                 <button
                                                     onClick={() => openEdit(user)}
                                                     title="Edit"
-                                                    className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                                    className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600"
                                                 >
                                                     <Pencil size={16} />
                                                 </button>
@@ -692,7 +692,7 @@ export default function UsersClient() {
                             if (e.key === "Enter") handleGoToPage();
                         }}
                         placeholder="No. halaman"
-                        className="w-28 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                        className="w-28 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                     />
 
                     <button
@@ -704,7 +704,7 @@ export default function UsersClient() {
                             Number(goToPage) > meta.last_page ||
                             !Number.isInteger(Number(goToPage))
                         }
-                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-lg bg-[#A3E635] px-4 py-2 text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         Cari
                     </button>
@@ -749,7 +749,7 @@ export default function UsersClient() {
                         {modalType === "detail" && selected ? (
                             <div className="space-y-5 p-6">
                                 <div className="flex items-center gap-4">
-                                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-xl font-bold text-blue-600">
+                                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-xl font-bold text-violet-600">
                                         {selected.name.charAt(0).toUpperCase()}
                                     </div>
                                     <div>
@@ -817,7 +817,7 @@ export default function UsersClient() {
                                         Apakah kamu yakin ingin menghapus pengguna ini?
                                     </p>
                                     <p className="mt-1 text-xs">
-                                        {selected.name} · {selected.email}
+                                        {selected.name} Â· {selected.email}
                                     </p>
                                 </div>
                                 <p className="text-sm leading-relaxed text-slate-500">
@@ -845,7 +845,7 @@ export default function UsersClient() {
                                             }
                                             placeholder="Masukkan nama lengkap"
                                             maxLength={255}
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                         />
                                     </div>
 
@@ -861,7 +861,7 @@ export default function UsersClient() {
                                             }
                                             placeholder="contoh@email.com"
                                             maxLength={255}
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                         />
                                     </div>
 
@@ -879,7 +879,7 @@ export default function UsersClient() {
                                                     nip: "",
                                                 })
                                             }
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-400"
+                                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-violet-400"
                                         >
                                             <option value="mahasiswa">Mahasiswa</option>
                                             <option value="dosen">Dosen</option>
@@ -903,7 +903,7 @@ export default function UsersClient() {
                                                 }
                                                 placeholder="Masukkan NIM"
                                                 maxLength={20}
-                                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                             />
                                         ) : form.role === "dosen" ? (
                                             <input
@@ -913,7 +913,7 @@ export default function UsersClient() {
                                                 }
                                                 placeholder="Masukkan NIP"
                                                 maxLength={20}
-                                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                             />
                                         ) : (
                                             <input
@@ -950,7 +950,7 @@ export default function UsersClient() {
                                                 }
                                                 placeholder="Minimal 8 karakter"
                                                 autoComplete="new-password"
-                                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                             />
                                         </div>
 
@@ -969,7 +969,7 @@ export default function UsersClient() {
                                                 }
                                                 placeholder="Ulangi password"
                                                 autoComplete="new-password"
-                                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                             />
                                         </div>
                                     </div>
@@ -990,7 +990,7 @@ export default function UsersClient() {
                                 <button
                                     onClick={handleSave}
                                     disabled={saving}
-                                    className="rounded-xl bg-[#087DEB] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+                                    className="rounded-xl bg-[#6D28D9] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:opacity-50"
                                 >
                                     {saving
                                         ? "Menyimpan..."
@@ -1014,3 +1014,4 @@ export default function UsersClient() {
         </div>
     );
 }
+

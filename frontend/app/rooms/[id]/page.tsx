@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
@@ -31,6 +31,11 @@ function RoomDetailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = params.id;
+  const backHref = searchParams.get("from") === "home" ? "/" : "/rooms";
+  const backLabel =
+    searchParams.get("from") === "home"
+      ? "Kembali ke Beranda"
+      : "Kembali ke Katalog";
 
   const [room, setRoom] = useState<Room | null>(null);
   const [loading, setLoading] = useState(true);
@@ -167,10 +172,10 @@ function RoomDetailContent() {
       <section className="min-h-screen bg-slate-50">
         <div className="mx-auto max-w-7xl px-6 py-10 lg:px-8">
           <Link
-            href="/rooms"
-            className="text-sm font-medium text-blue-600 hover:text-blue-700"
+            href={backHref}
+            className="text-sm font-medium text-[#6D28D9] hover:text-[#5B21B6]"
           >
-            ← Kembali ke Katalog
+            &larr; {backLabel}
           </Link>
 
           {loading && (
@@ -214,7 +219,7 @@ function RoomDetailContent() {
               <div className="p-6 md:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <p className="font-medium text-blue-600">
+                    <p className="font-medium text-[#6D28D9]">
                       {room.room_code}
                     </p>
 
@@ -319,7 +324,7 @@ function RoomDetailContent() {
                           value={reservationDate}
                           onClick={(e) => e.currentTarget.showPicker()}
                           onChange={(e) => setReservationDate(e.target.value)}
-                          className="w-full cursor-pointer rounded-xl border border-slate-300 px-4 py-3 text-black outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                          className="w-full cursor-pointer rounded-xl border border-slate-300 px-4 py-3 text-black outline-none focus:border-[#6D28D9] focus:ring-2 focus:ring-violet-100"
                         />
                       </div>
 
@@ -334,7 +339,7 @@ function RoomDetailContent() {
                             value={startTime}
                             onClick={(e) => e.currentTarget.showPicker()}
                             onChange={(e) => setStartTime(e.target.value)}
-                            className="w-full cursor-pointer rounded-xl border border-slate-300 px-4 py-3 text-black outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className="w-full cursor-pointer rounded-xl border border-slate-300 px-4 py-3 text-black outline-none focus:border-[#6D28D9] focus:ring-2 focus:ring-violet-100"
                           />
                         </div>
 
@@ -348,7 +353,7 @@ function RoomDetailContent() {
                             value={endTime}
                             onClick={(e) => e.currentTarget.showPicker()}
                             onChange={(e) => setEndTime(e.target.value)}
-                            className="w-full cursor-pointer rounded-xl border border-slate-300 px-4 py-3 text-black outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className="w-full cursor-pointer rounded-xl border border-slate-300 px-4 py-3 text-black outline-none focus:border-[#6D28D9] focus:ring-2 focus:ring-violet-100"
                           />
                         </div>
                       </div>
@@ -364,7 +369,7 @@ function RoomDetailContent() {
                           max={room.capacity}
                           value={participantCount}
                           onChange={(e) => setParticipantCount(e.target.value)}
-                          className="w-full rounded-xl border border-slate-300 px-4 py-3 text-black outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                          className="w-full rounded-xl border border-slate-300 px-4 py-3 text-black outline-none focus:border-[#6D28D9] focus:ring-2 focus:ring-violet-100"
                         />
                         <p className="mt-1 text-xs text-slate-500">
                           Maksimal {room.capacity} orang.
@@ -382,7 +387,7 @@ function RoomDetailContent() {
                           value={purpose}
                           onChange={(e) => setPurpose(e.target.value)}
                           placeholder="Contoh: Rapat organisasi, seminar, kegiatan akademik..."
-                          className="w-full rounded-xl border border-slate-300 px-4 py-3 text-black outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                          className="w-full rounded-xl border border-slate-300 px-4 py-3 text-black outline-none focus:border-[#6D28D9] focus:ring-2 focus:ring-violet-100"
                         />
                       </div>
 
@@ -408,7 +413,7 @@ function RoomDetailContent() {
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="w-full rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+                        className="w-full rounded-xl bg-[#A3E635] px-6 py-3 font-semibold text-[#1E293B] transition hover:bg-[#95D52C] disabled:cursor-not-allowed disabled:bg-slate-400"
                       >
                         {submitting
                           ? "Mengirim Pengajuan..."
@@ -424,10 +429,10 @@ function RoomDetailContent() {
 
                 <div className="mt-10 border-t border-slate-200 pt-6">
                   <Link
-                    href="/rooms"
+                    href={backHref}
                     className="inline-block rounded-xl bg-slate-100 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-200"
                   >
-                    Kembali ke Katalog
+                    {backLabel}
                   </Link>
                 </div>
               </div>
@@ -448,3 +453,4 @@ export default function RoomDetailPage() {
     </Suspense>
   );
 }
+

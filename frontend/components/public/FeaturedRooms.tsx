@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useState } from "react";
@@ -53,7 +53,7 @@ export default function FeaturedRooms() {
         {/* Heading */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+            <span className="inline-flex rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-[#6D28D9]">
               Room Catalog
             </span>
 
@@ -69,7 +69,7 @@ export default function FeaturedRooms() {
 
           <Link
             href="/rooms"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 transition hover:text-blue-700"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#6D28D9] transition hover:text-[#5B21B6]"
           >
             Lihat semua ruangan
             <svg
@@ -135,7 +135,7 @@ export default function FeaturedRooms() {
                 <div className="relative h-52 overflow-hidden bg-slate-100">
                   {room.image ? (
                     <img
-                      src={room.image}
+                      src={`http://127.0.0.1:8000/storage/${room.image}`}
                       alt={room.room_name}
                       className="h-full w-full object-cover transition duration-500 hover:scale-105"
                     />
@@ -177,7 +177,7 @@ export default function FeaturedRooms() {
 
                 {/* Content */}
                 <div className="p-5">
-                  <p className="text-xs font-semibold text-blue-600">
+                  <p className="text-xs font-semibold text-[#6D28D9]">
                     {room.room_code}
                   </p>
 
@@ -192,7 +192,7 @@ export default function FeaturedRooms() {
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1.8"
-                        className="h-4 w-4 text-blue-600"
+                        className="h-4 w-4 text-[#6D28D9]"
                       >
                         <path d="M3 21h18M5 21V7l7-4 7 4v14" />
                       </svg>
@@ -205,7 +205,7 @@ export default function FeaturedRooms() {
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1.8"
-                        className="h-4 w-4 text-blue-600"
+                        className="h-4 w-4 text-[#6D28D9]"
                       >
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                         <circle cx="9" cy="7" r="4" />
@@ -229,8 +229,8 @@ export default function FeaturedRooms() {
                   )}
 
                   <Link
-                    href={`/rooms/${room.id}`}
-                    className="mt-5 block rounded-xl border border-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                    href={`/rooms/${room.id}?from=home`}
+                    className="mt-5 block rounded-xl bg-[#A3E635] px-4 py-2.5 text-center text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C]"
                   >
                     Lihat Detail
                   </Link>
@@ -243,3 +243,4 @@ export default function FeaturedRooms() {
     </section>
   );
 }
+

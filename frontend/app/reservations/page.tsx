@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useState } from "react";
@@ -144,7 +144,7 @@ export default function ReservationsPage() {
 
             <Link
               href="/rooms"
-              className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+              className="rounded-xl bg-[#A3E635] px-5 py-3 text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C]"
             >
               Cari Ruangan
             </Link>
@@ -174,7 +174,7 @@ export default function ReservationsPage() {
 
               <Link
                 href="/rooms"
-                className="mt-6 inline-block rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+                className="mt-6 inline-block rounded-xl bg-[#A3E635] px-6 py-3 font-semibold text-[#1E293B] transition hover:bg-[#95D52C]"
               >
                 Jelajahi Ruangan
               </Link>
@@ -191,7 +191,7 @@ export default function ReservationsPage() {
                   <div className="p-6 md:p-8">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
-                        <p className="text-sm font-medium text-blue-600">
+                        <p className="text-sm font-medium text-[#6D28D9]">
                           {reservation.reservation_code}
                         </p>
 
@@ -201,7 +201,7 @@ export default function ReservationsPage() {
                         </h2>
 
                         <p className="mt-1 text-sm text-slate-500">
-                          {reservation.room?.room_code || "-"} ·{" "}
+                          {reservation.room?.room_code || "-"} Â·{" "}
                           {reservation.room?.building || "-"}
                         </p>
                       </div>
@@ -296,3 +296,4 @@ export default function ReservationsPage() {
     </PublicLayout>
   );
 }
+

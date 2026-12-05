@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useState } from "react";
@@ -44,7 +44,7 @@ function RoomCarousel({
       <div className="rounded-2xl border border-slate-200 bg-white p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold text-blue-600">
+            <p className="text-xs font-semibold text-[#6D28D9]">
               {room.rank ? `Rekomendasi #${room.rank}` : "Ruangan"}
             </p>
 
@@ -57,11 +57,11 @@ function RoomCarousel({
             </p>
           </div>
 
-          <div className="shrink-0 rounded-xl bg-blue-50 px-3 py-2 text-center">
-            <p className="text-lg font-bold text-blue-700">
+          <div className="shrink-0 rounded-xl bg-violet-50 px-3 py-2 text-center">
+            <p className="text-lg font-bold text-[#5B21B6]">
               {room.capacity}
             </p>
-            <p className="text-[10px] text-blue-600">
+            <p className="text-[10px] text-[#6D28D9]">
               Kapasitas
             </p>
           </div>
@@ -115,7 +115,7 @@ function RoomCarousel({
                     key={reasonIndex}
                     className="flex gap-2 text-xs leading-5 text-slate-600"
                   >
-                    <span className="text-blue-600">✓</span>
+                    <span className="text-[#6D28D9]">âœ“</span>
                     <span>{reason}</span>
                   </li>
                 )
@@ -128,7 +128,7 @@ function RoomCarousel({
       <button
         type="button"
         onClick={handleReserve}
-        className="mt-3 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+        className="mt-3 w-full rounded-xl bg-[#A3E635] px-4 py-3 text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C]"
       >
         Reservasi Ruangan Ini
       </button>
@@ -150,7 +150,7 @@ function RoomCarousel({
               className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
               aria-label="Rekomendasi sebelumnya"
             >
-              ←
+              â†
             </button>
 
             <button
@@ -163,7 +163,7 @@ function RoomCarousel({
               className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
               aria-label="Rekomendasi berikutnya"
             >
-              →
+              â†’
             </button>
           </div>
         </div>
@@ -290,15 +290,15 @@ export default function HeroSection() {
       <div
         className={`mt-6 max-h-[420px] overflow-y-auto overscroll-contain rounded-2xl border p-4 ${
           status === "success"
-            ? "border-blue-100 bg-blue-50/60"
+            ? "border-violet-100 bg-violet-50/60"
             : status === "no_match"
               ? "border-amber-200 bg-amber-50"
               : "border-slate-200 bg-slate-50"
         }`}
       >
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-blue-600">
-            ✦
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#6D28D9]">
+            âœ¦
           </span>
 
           <h3 className="text-sm font-bold text-slate-900">
@@ -403,7 +403,7 @@ export default function HeroSection() {
   return (
     <section className="relative overflow-hidden bg-white">
       {/* Background decoration */}
-      <div className="pointer-events-none absolute -top-40 right-0 h-[500px] w-[500px] rounded-full bg-blue-100/50 blur-3xl" />
+      <div className="pointer-events-none absolute -top-40 right-0 h-[500px] w-[500px] rounded-full bg-violet-100/50 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 left-0 h-80 w-80 rounded-full bg-slate-100/70 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-24">
@@ -412,16 +412,16 @@ export default function HeroSection() {
 
           {/* Left Content */}
           <div>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-4 py-2">
-              <span className="flex h-2 w-2 rounded-full bg-blue-600" />
-              <span className="text-sm font-medium text-blue-700">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-violet-100 bg-violet-50 px-4 py-2">
+              <span className="flex h-2 w-2 rounded-full bg-[#6D28D9]" />
+              <span className="text-sm font-medium text-[#5B21B6]">
                 Smart Campus Reservation
               </span>
             </div>
 
             <h1 className="max-w-xl text-4xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
               Ruang yang tepat,
-              <span className="mt-2 block text-blue-600">
+              <span className="mt-2 block text-[#6D28D9]">
                 untuk ide hebat.
               </span>
             </h1>
@@ -440,7 +440,7 @@ export default function HeroSection() {
                 "Reservasi ruangan secara praktis",
               ].map((item, index) => (
                 <div key={index} className="flex items-center gap-3">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-50 text-[#6D28D9]">
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
@@ -463,7 +463,7 @@ export default function HeroSection() {
             <div className="mt-10 flex flex-wrap gap-8 border-t border-slate-100 pt-7">
               <div>
                 <p className="text-2xl font-bold text-slate-900">
-                  <span className="text-blue-600">Smart</span>
+                  <span className="text-[#6D28D9]">Smart</span>
                 </p>
                 <p className="mt-1 text-sm text-slate-500">
                   AI room assistant
@@ -472,7 +472,7 @@ export default function HeroSection() {
 
               <div className="border-l border-slate-200 pl-8">
                 <p className="text-2xl font-bold text-slate-900">
-                  <span className="text-blue-600">Easy</span>
+                  <span className="text-[#6D28D9]">Easy</span>
                 </p>
                 <p className="mt-1 text-sm text-slate-500">
                   Reservasi praktis
@@ -481,7 +481,7 @@ export default function HeroSection() {
 
               <div className="border-l border-slate-200 pl-8">
                 <p className="text-2xl font-bold text-slate-900">
-                  <span className="text-blue-600">Campus</span>
+                  <span className="text-[#6D28D9]">Campus</span>
                 </p>
                 <p className="mt-1 text-sm text-slate-500">
                   Terintegrasi
@@ -493,43 +493,51 @@ export default function HeroSection() {
           {/* Right Content - AI Assistant */}
           <div className="relative mx-auto w-full max-w-xl">
             {/* Decorative element */}
-            <div className="absolute -right-5 -top-5 h-32 w-32 rounded-3xl bg-blue-100/70" />
+            <div className="absolute -right-5 -top-5 h-32 w-32 rounded-3xl bg-violet-100/70" />
             <div className="absolute -bottom-5 -left-5 h-32 w-32 rounded-3xl bg-slate-100" />
 
             <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-200/60">
               {/* Card Header */}
-              <div className="bg-gradient-to-br from-blue-600 to-blue-700 px-6 py-8 sm:px-8">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-white">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      className="h-7 w-7"
-                    >
-                      <path d="M12 3v3" />
-                      <path d="M8 6h8a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4Z" />
-                      <path d="M9 12h.01" />
-                      <path d="M15 12h.01" />
-                      <path d="M9 16h6" />
-                    </svg>
+              <div className="relative overflow-hidden bg-gradient-to-br from-[#5B21B6] via-[#6D28D9] to-[#7C3AED] px-6 py-8 sm:px-8">
+                {/* Dekorasi lingkaran */}
+                <div className="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full border-[36px] border-white/10" />
+
+                <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/5" />
+
+                {/* Header Content */}
+                <div className="relative z-10">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-white">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        className="h-7 w-7"
+                      >
+                        <path d="M12 3v3" />
+                        <path d="M8 6h8a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4Z" />
+                        <path d="M9 12h.01" />
+                        <path d="M15 12h.01" />
+                        <path d="M9 16h6" />
+                      </svg>
+                    </div>
+
+                    <div>
+                      <span className="text-xs font-medium uppercase tracking-wider text-violet-100">
+                        RuangKuliah AI
+                      </span>
+                      <h2 className="mt-1 text-xl font-bold text-white">
+                        AI Room Assistant
+                      </h2>
+                    </div>
                   </div>
 
-                  <div>
-                    <span className="text-xs font-medium uppercase tracking-wider text-blue-100">
-                      RuangKuliah AI
-                    </span>
-                    <h2 className="mt-1 text-xl font-bold text-white">
-                      AI Room Assistant
-                    </h2>
-                  </div>
+                  <p className="mt-5 text-sm leading-6 text-violet-100">
+                    Bingung memilih ruangan? Ceritakan kebutuhanmu,
+                    dan temukan ruangan yang paling sesuai.
+                  </p>
                 </div>
-
-                <p className="mt-5 text-sm leading-6 text-blue-100">
-                  Bingung memilih ruangan? Ceritakan kebutuhanmu,
-                  dan temukan ruangan yang paling sesuai.
-                </p>
               </div>
 
               {/* Card Body */}
@@ -559,7 +567,7 @@ export default function HeroSection() {
                     placeholder="Contoh: Saya membutuhkan ruangan untuk 30 orang, hari Jumat pukul 10.00, dengan proyektor dan AC..."
                     rows={5}
                     maxLength={1500}
-                    className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm leading-7 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
+                    className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm leading-7 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-500/10"
                   />
 
                   <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
@@ -568,7 +576,7 @@ export default function HeroSection() {
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="1.8"
-                      className="h-4 w-4 shrink-0 text-blue-600"
+                      className="h-4 w-4 shrink-0 text-[#6D28D9]"
                     >
                       <path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z" />
                       <path d="m9 12 2 2 4-4" />
@@ -582,7 +590,7 @@ export default function HeroSection() {
                   <button
                     type="submit"
                     disabled={!prompt.trim() || submitting}
-                    className="mt-6 flex w-full items-center justify-center gap-3 rounded-2xl bg-blue-600 px-6 py-4 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                    className="mt-6 flex w-full items-center justify-center gap-3 rounded-2xl bg-[#A3E635] px-6 py-4 text-sm font-semibold text-[#1E293B] shadow-lg shadow-[#A3E635]/20 transition hover:-translate-y-0.5 hover:bg-[#95D52C] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                   >
                     <span>
                       {submitting
@@ -639,8 +647,8 @@ export default function HeroSection() {
                 {renderResult()}
 
                 {/* Suggestion */}
-                <div className="mt-6 rounded-2xl bg-blue-50/70 p-4">
-                  <p className="text-xs font-semibold text-blue-700">
+                <div className="mt-6 rounded-2xl bg-violet-50/70 p-4">
+                  <p className="text-xs font-semibold text-[#5B21B6]">
                     <span className="mr-2">✦</span>
                     Tips pencarian
                   </p>
@@ -660,3 +668,4 @@ export default function HeroSection() {
     </section>
   );
 }
+

@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useState } from "react";
@@ -145,7 +145,7 @@ export default function SettingsClient() {
     };
 
     const inputClass =
-        "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+        "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100";
 
     const labelClass =
         "mb-2 block text-sm font-medium text-gray-700";
@@ -165,7 +165,7 @@ export default function SettingsClient() {
                 <div className="mb-2 flex items-center gap-2 text-sm text-gray-500">
                     <span>Admin</span>
                     <span>/</span>
-                    <span className="text-blue-600">Pengaturan</span>
+                    <span className="text-violet-600">Pengaturan</span>
                 </div>
                 <h1 className="text-2xl font-bold text-[#172B4D]">
                     Pengaturan
@@ -178,7 +178,7 @@ export default function SettingsClient() {
             {/* Profile Section */}
             <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
                 <div className="flex items-center gap-3 border-b border-gray-100 px-6 py-5">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                         <UserRound size={21} />
                     </div>
                     <div>
@@ -246,7 +246,7 @@ export default function SettingsClient() {
                         <button
                             type="submit"
                             disabled={savingProfile}
-                            className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
+                            className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-violet-700 disabled:opacity-60"
                         >
                             <Save size={17} />
                             {savingProfile ? "Menyimpan..." : "Simpan Profil"}
@@ -258,7 +258,7 @@ export default function SettingsClient() {
             {/* Password Section */}
             <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
                 <div className="flex items-center gap-3 border-b border-gray-100 px-6 py-5">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                         <ShieldCheck size={21} />
                     </div>
                     <div>
@@ -331,7 +331,7 @@ export default function SettingsClient() {
                         <button
                             type="submit"
                             disabled={savingPassword}
-                            className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
+                            className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-violet-700 disabled:opacity-60"
                         >
                             <LockKeyhole size={17} />
                             {savingPassword ? "Memproses..." : "Ubah Password"}
@@ -343,7 +343,7 @@ export default function SettingsClient() {
             {/* System Information */}
             <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
                 <div className="flex items-center gap-3 border-b border-gray-100 px-6 py-5">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                         <Info size={21} />
                     </div>
                     <div>
@@ -386,3 +386,4 @@ export default function SettingsClient() {
         </div>
     );
 }
+

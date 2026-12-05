@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -48,15 +48,15 @@ interface HeatmapData {
 const demandStyles: Record<string, { label: string; color: string }> = {
     busy: {
         label: "Ramai",
-        color: "bg-blue-700 text-white",
+        color: "bg-violet-700 text-white",
     },
     moderate: {
         label: "Sedang",
-        color: "bg-blue-400 text-white",
+        color: "bg-violet-400 text-white",
     },
     relatively_quiet: {
         label: "Sepi",
-        color: "bg-blue-100 text-blue-800",
+        color: "bg-violet-100 text-violet-800",
     },
     no_observed_demand: {
         label: "Tidak ada permintaan",
@@ -165,8 +165,8 @@ export default function AnalyticsHeatmapClient() {
                                 onClick={() => setWeeks(period)}
                                 className={`rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
                                     weeks === period
-                                        ? "bg-blue-600 text-white shadow-md shadow-blue-200"
-                                        : "bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-blue-600"
+                                        ? "bg-violet-600 text-white shadow-md shadow-violet-200"
+                                        : "bg-slate-100 text-slate-600 hover:bg-violet-50 hover:text-violet-600"
                                 }`}
                             >
                                 {period} Minggu
@@ -178,7 +178,7 @@ export default function AnalyticsHeatmapClient() {
 
             {loading && (
                 <div className="rounded-2xl border border-slate-100 bg-white p-12 text-center shadow-sm">
-                    <RefreshCw className="mx-auto mb-3 animate-spin text-blue-600" size={28} />
+                    <RefreshCw className="mx-auto mb-3 animate-spin text-violet-600" size={28} />
                     <p className="text-sm text-slate-500">
                         Memuat data heatmap...
                     </p>
@@ -202,7 +202,7 @@ export default function AnalyticsHeatmapClient() {
                     {/* Information cards */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                                 <CalendarDays size={20} />
                             </div>
                             <p className="text-sm text-slate-500">
@@ -214,7 +214,7 @@ export default function AnalyticsHeatmapClient() {
                         </div>
 
                         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600">
+                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                                 <Clock3 size={20} />
                             </div>
                             <p className="text-sm text-slate-500">
@@ -226,7 +226,7 @@ export default function AnalyticsHeatmapClient() {
                         </div>
 
                         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                                 <CalendarDays size={20} />
                             </div>
                             <p className="text-sm text-slate-500">
@@ -347,3 +347,4 @@ export default function AnalyticsHeatmapClient() {
         </div>
     );
 }
+

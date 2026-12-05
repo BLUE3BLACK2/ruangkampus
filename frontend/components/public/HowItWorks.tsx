@@ -1,4 +1,4 @@
-
+﻿
 import Link from "next/link";
 
 const steps = [
@@ -34,13 +34,13 @@ export default function HowItWorks() {
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         {/* Heading */}
         <div className="max-w-2xl">
-          <span className="inline-flex rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold tracking-wide text-blue-700">
+          <span className="inline-flex rounded-full border border-violet-100 bg-violet-50 px-3 py-1 text-xs font-semibold tracking-wide text-[#6D28D9]">
             HOW IT WORKS
           </span>
 
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Reservasi ruangan,
-            <span className="text-blue-600"> tanpa ribet.</span>
+            <span className="text-[#6D28D9]"> tanpa ribet.</span>
           </h2>
 
           <p className="mt-4 max-w-xl text-sm leading-7 text-slate-600 sm:text-base">
@@ -54,11 +54,11 @@ export default function HowItWorks() {
           {steps.map((step, index) => (
             <article
               key={step.title}
-              className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-slate-200/50"
+              className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-lg hover:shadow-slate-200/50"
             >
               {/* Step Number */}
               <div className="flex items-center justify-between">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-lg font-bold text-blue-600 transition-colors group-hover:bg-blue-600 group-hover:text-white">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-lg font-bold text-[#6D28D9] transition-colors group-hover:bg-[#6D28D9] group-hover:text-white">
                   {String(index + 1).padStart(2, "0")}
                 </span>
 
@@ -69,7 +69,7 @@ export default function HowItWorks() {
 
               {/* Content */}
               <div className="mt-7">
-                <h3 className="text-lg font-semibold text-slate-900 transition-colors group-hover:text-blue-600">
+                <h3 className="text-lg font-semibold text-slate-900 transition-colors group-hover:text-[#6D28D9]">
                   {step.title}
                 </h3>
 
@@ -84,7 +84,7 @@ export default function HowItWorks() {
                   <div
                     key={i}
                     className={`h-1 flex-1 rounded-full ${
-                      i <= index ? "bg-blue-600" : "bg-slate-100"
+                      i <= index ? "bg-[#6D28D9]" : "bg-slate-100"
                     }`}
                   />
                 ))}
@@ -108,7 +108,7 @@ export default function HowItWorks() {
 
           <Link
             href="/rooms"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#A3E635] px-5 py-3 text-sm font-semibold text-[#1E293B] shadow-sm transition hover:bg-[#95D52C]"
           >
             Jelajahi Ruangan
             <svg
@@ -128,3 +128,4 @@ export default function HowItWorks() {
     </section>
   );
 }
+
