@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, LogOut } from "lucide-react";
+import { Bell, LogOut, House } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import api from "@/services/api";
 
@@ -50,6 +50,13 @@ export default function AdminHeader() {
     }
   };
 
+  const handleGoHome = () => {
+    router.push("/");
+  };
+
+  const actionButtonClass =
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-[#A3E635] px-3 py-2.5 text-sm font-semibold text-[#1E293B] shadow-sm transition hover:bg-[#95D52C] md:px-4";
+
   return (
     <header className="flex min-h-24 items-center justify-between gap-4 border-b border-slate-100 bg-white px-5 py-4 md:px-8">
       {/* Judul Halaman */}
@@ -63,7 +70,7 @@ export default function AdminHeader() {
       </div>
 
       {/* Aksi Header */}
-      <div className="flex items-center gap-3 md:gap-5">
+      <div className="flex items-center gap-2 md:gap-3">
         {/* Notifikasi */}
         <div className="relative">
           <button
@@ -122,12 +129,22 @@ export default function AdminHeader() {
           )}
         </div>
 
+        {/* Beranda */}
+        <button
+          type="button"
+          onClick={handleGoHome}
+          className={actionButtonClass}
+        >
+          <House size={18} />
+          <span>Beranda</span>
+        </button>
+
         {/* Logout Langsung */}
         <button
           type="button"
           onClick={handleLogout}
           disabled={loggingOut}
-          className="flex items-center gap-2 rounded-xl bg-[#A3E635] px-3 py-2.5 text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C] disabled:cursor-not-allowed disabled:opacity-50 md:px-4"
+          className={`${actionButtonClass} disabled:cursor-not-allowed disabled:opacity-50`}
         >
           <LogOut size={18} />
           <span>{loggingOut ? "Keluar..." : "Keluar"}</span>

@@ -2,11 +2,11 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
     ArrowRight,
-    Building2,
     Eye,
     EyeOff,
     LockKeyhole,
@@ -52,7 +52,9 @@ export default function RegisterPage() {
         }
 
         if (!turnstileToken) {
-            setError("Silakan selesaikan verifikasi keamanan terlebih dahulu.");
+            setError(
+                "Silakan selesaikan verifikasi keamanan terlebih dahulu."
+            );
             return;
         }
 
@@ -82,7 +84,7 @@ export default function RegisterPage() {
             } else {
                 setError(
                     err.response?.data?.message ||
-                    "Registrasi gagal. Silakan coba kembali."
+                        "Registrasi gagal. Silakan coba kembali."
                 );
             }
 
@@ -96,17 +98,33 @@ export default function RegisterPage() {
         <GuestGuard>
             <main className="flex min-h-screen bg-white">
                 {/* Left Section */}
-                <section className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#5B21B6] via-[#6D28D9] to-[#8B5CF6] p-12 text-white lg:flex">
+                <section className="relative hidden h-screen w-1/2 shrink-0 flex-col justify-between self-start overflow-hidden bg-gradient-to-br from-[#5B21B6] via-[#6D28D9] to-[#8B5CF6] p-12 text-white lg:sticky lg:top-0 lg:flex">
                     <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full border-[50px] border-white/10" />
+
                     <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
 
-                    <Link href="/" className="relative z-10">
-                    <span className="text-2xl font-bold tracking-tight text-white">
-                        Ruang<span className="text-[#A3E635]">Kuliah</span>
-                    </span>
+                    {/* Logo Desktop */}
+                    <Link
+                        href="/"
+                        className="relative z-10 inline-flex items-center gap-1"
+                    >
+                        <Image
+                            src="/ruangkuliah-mascot.png"
+                            alt="Maskot RuangKuliah"
+                            width={72}
+                            height={72}
+                            priority
+                            className="h-16 w-16 object-contain"
+                        />
+
+                        <span className="text-2xl font-bold tracking-tight text-white">
+                            Ruang
+                            <span className="text-[#A3E635]">Kuliah</span>
+                        </span>
                     </Link>
 
-                    <div className="relative z-10 max-w-lg">
+                    {/* Text Area */}
+                    <div className="relative z-10 flex h-[300px] max-w-lg flex-col justify-center">
                         <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm">
                             <ShieldCheck size={17} />
                             Sistem Reservasi Ruang Kampus
@@ -124,46 +142,75 @@ export default function RegisterPage() {
                         </p>
                     </div>
 
+                    {/* Copyright */}
                     <p className="relative z-10 text-sm text-violet-100">
-                        Â© 2026 RuangKuliah. Sistem Reservasi Ruang Kampus.
+                        © 2026 RuangKuliah. Sistem Reservasi Ruang Kampus.
                     </p>
                 </section>
 
                 {/* Right Section */}
                 <section className="flex w-full items-center justify-center px-6 py-12 lg:w-1/2">
                     <div className="w-full max-w-md">
+                        {/* Logo Mobile */}
                         <div className="mb-10 lg:hidden">
-                        <Link href="/" className="inline-block">
-                            <span className="text-2xl font-bold tracking-tight text-[#6D28D9]">
-                            Ruang<span className="text-[#A3E635]">Kuliah</span>
-                            </span>
-                        </Link>
+                            <Link
+                                href="/"
+                                className="inline-flex items-center gap-1"
+                            >
+                                <Image
+                                    src="/ruangkuliah-mascot.png"
+                                    alt="Maskot RuangKuliah"
+                                    width={72}
+                                    height={72}
+                                    priority
+                                    className="h-16 w-16 object-contain"
+                                />
+
+                                <span className="text-2xl font-bold tracking-tight text-[#6D28D9]">
+                                    Ruang
+                                    <span className="text-[#A3E635]">
+                                        Kuliah
+                                    </span>
+                                </span>
+                            </Link>
                         </div>
 
+                        {/* Heading */}
                         <div className="mb-8">
                             <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-[#6D28D9]">
                                 Buat Akun
                             </p>
+
                             <h2 className="text-3xl font-bold text-slate-800">
                                 Daftar RuangKuliah
                             </h2>
+
                             <p className="mt-2 text-slate-500">
-                                Lengkapi data Anda untuk mulai menggunakan sistem.
+                                Lengkapi data Anda untuk mulai menggunakan
+                                sistem.
                             </p>
                         </div>
 
+                        {/* Register Form */}
                         <form onSubmit={handleRegister} className="space-y-4">
                             {/* Name */}
                             <div>
                                 <label className="mb-2 block text-sm font-medium text-slate-700">
                                     Nama Lengkap
                                 </label>
+
                                 <div className="relative">
-                                    <UserRound className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={19} />
+                                    <UserRound
+                                        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                                        size={19}
+                                    />
+
                                     <input
                                         type="text"
                                         value={name}
-                                        onChange={(e) => setName(e.target.value)}
+                                        onChange={(e) =>
+                                            setName(e.target.value)
+                                        }
                                         placeholder="Masukkan nama lengkap"
                                         required
                                         className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-sm text-slate-800 outline-none transition focus:border-[#6D28D9] focus:bg-white focus:ring-4 focus:ring-violet-100"
@@ -176,12 +223,19 @@ export default function RegisterPage() {
                                 <label className="mb-2 block text-sm font-medium text-slate-700">
                                     Email
                                 </label>
+
                                 <div className="relative">
-                                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={19} />
+                                    <Mail
+                                        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                                        size={19}
+                                    />
+
                                     <input
                                         type="email"
                                         value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
+                                        onChange={(e) =>
+                                            setEmail(e.target.value)
+                                        }
                                         placeholder="nama@email.com"
                                         required
                                         className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-sm text-slate-800 outline-none transition focus:border-[#6D28D9] focus:bg-white focus:ring-4 focus:ring-violet-100"
@@ -194,6 +248,7 @@ export default function RegisterPage() {
                                 <label className="mb-2 block text-sm font-medium text-slate-700">
                                     Daftar Sebagai
                                 </label>
+
                                 <div className="grid grid-cols-2 gap-3">
                                     <button
                                         type="button"
@@ -235,10 +290,13 @@ export default function RegisterPage() {
                                     <label className="mb-2 block text-sm font-medium text-slate-700">
                                         NIM
                                     </label>
+
                                     <input
                                         type="text"
                                         value={nim}
-                                        onChange={(e) => setNim(e.target.value)}
+                                        onChange={(e) =>
+                                            setNim(e.target.value)
+                                        }
                                         placeholder="Masukkan NIM"
                                         required
                                         className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-800 outline-none transition focus:border-[#6D28D9] focus:bg-white focus:ring-4 focus:ring-violet-100"
@@ -249,10 +307,13 @@ export default function RegisterPage() {
                                     <label className="mb-2 block text-sm font-medium text-slate-700">
                                         NIP
                                     </label>
+
                                     <input
                                         type="text"
                                         value={nip}
-                                        onChange={(e) => setNip(e.target.value)}
+                                        onChange={(e) =>
+                                            setNip(e.target.value)
+                                        }
                                         placeholder="Masukkan NIP"
                                         required
                                         className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-800 outline-none transition focus:border-[#6D28D9] focus:bg-white focus:ring-4 focus:ring-violet-100"
@@ -265,22 +326,40 @@ export default function RegisterPage() {
                                 <label className="mb-2 block text-sm font-medium text-slate-700">
                                     Password
                                 </label>
+
                                 <div className="relative">
-                                    <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={19} />
+                                    <LockKeyhole
+                                        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                                        size={19}
+                                    />
+
                                     <input
-                                        type={showPassword ? "text" : "password"}
+                                        type={
+                                            showPassword
+                                                ? "text"
+                                                : "password"
+                                        }
                                         value={password}
-                                        onChange={(e) => setPassword(e.target.value)}
+                                        onChange={(e) =>
+                                            setPassword(e.target.value)
+                                        }
                                         placeholder="Minimal 8 karakter"
                                         required
                                         className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-12 text-sm text-slate-800 outline-none transition focus:border-[#6D28D9] focus:bg-white focus:ring-4 focus:ring-violet-100"
                                     />
+
                                     <button
                                         type="button"
-                                        onClick={() => setShowPassword(!showPassword)}
+                                        onClick={() =>
+                                            setShowPassword(!showPassword)
+                                        }
                                         className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                                     >
-                                        {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                                        {showPassword ? (
+                                            <EyeOff size={19} />
+                                        ) : (
+                                            <Eye size={19} />
+                                        )}
                                     </button>
                                 </div>
                             </div>
@@ -290,22 +369,44 @@ export default function RegisterPage() {
                                 <label className="mb-2 block text-sm font-medium text-slate-700">
                                     Konfirmasi Password
                                 </label>
+
                                 <div className="relative">
-                                    <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={19} />
+                                    <LockKeyhole
+                                        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                                        size={19}
+                                    />
+
                                     <input
-                                        type={showConfirmation ? "text" : "password"}
+                                        type={
+                                            showConfirmation
+                                                ? "text"
+                                                : "password"
+                                        }
                                         value={passwordConfirmation}
-                                        onChange={(e) => setPasswordConfirmation(e.target.value)}
+                                        onChange={(e) =>
+                                            setPasswordConfirmation(
+                                                e.target.value
+                                            )
+                                        }
                                         placeholder="Ulangi password"
                                         required
                                         className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-12 text-sm text-slate-800 outline-none transition focus:border-[#6D28D9] focus:bg-white focus:ring-4 focus:ring-violet-100"
                                     />
+
                                     <button
                                         type="button"
-                                        onClick={() => setShowConfirmation(!showConfirmation)}
+                                        onClick={() =>
+                                            setShowConfirmation(
+                                                !showConfirmation
+                                            )
+                                        }
                                         className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                                     >
-                                        {showConfirmation ? <EyeOff size={19} /> : <Eye size={19} />}
+                                        {showConfirmation ? (
+                                            <EyeOff size={19} />
+                                        ) : (
+                                            <Eye size={19} />
+                                        )}
                                     </button>
                                 </div>
                             </div>
@@ -313,8 +414,12 @@ export default function RegisterPage() {
                             {/* Turnstile */}
                             <div className="overflow-hidden">
                                 <TurnstileWidget
-                                    onVerify={(token) => setTurnstileToken(token)}
-                                    onExpire={() => setTurnstileToken("")}
+                                    onVerify={(token) =>
+                                        setTurnstileToken(token)
+                                    }
+                                    onExpire={() =>
+                                        setTurnstileToken("")
+                                    }
                                 />
                             </div>
 
@@ -332,10 +437,12 @@ export default function RegisterPage() {
                                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#A3E635] py-3.5 font-semibold text-[#1E293B] shadow-lg shadow-lime-200 transition hover:bg-[#95D52C] disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {loading ? "Memproses..." : "Daftar"}
+
                                 {!loading && <ArrowRight size={19} />}
                             </button>
                         </form>
 
+                        {/* Login Link */}
                         <div className="mt-8 border-t border-slate-100 pt-6 text-center">
                             <p className="text-sm text-slate-500">
                                 Sudah memiliki akun?{" "}
@@ -351,7 +458,5 @@ export default function RegisterPage() {
                 </section>
             </main>
         </GuestGuard>
-
     );
 }
-

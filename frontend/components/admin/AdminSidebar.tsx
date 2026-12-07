@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -62,15 +63,30 @@ export default function AdminSidebar() {
 
       <div className="pointer-events-none absolute -bottom-20 -left-24 h-56 w-56 rounded-full bg-white/5" />
 
-      {/* Logo */}
-      <div className="relative z-10 flex h-24 items-center justify-center border-b border-white/10 px-3 md:justify-start md:px-5">
-        <div className="text-lg font-bold tracking-tight">
-          Ruang<span className="text-[#A3E635]">Kuliah</span>
-        </div>
+      {/* Logo + Maskot */}
+      <div className="relative z-10 flex h-24 shrink-0 items-center justify-center border-b border-white/10 px-3 md:justify-start md:px-5">
+        <Link
+          href="/admin"
+          title="RuangKuliah"
+          className="flex items-center justify-center gap-1 md:justify-start"
+        >
+          <Image
+            src="/ruangkuliah-mascot.png"
+            alt="Maskot RuangKuliah"
+            width={64}
+            height={64}
+            priority
+            className="h-14 w-14 shrink-0 object-contain"
+          />
+
+          <span className="hidden text-lg font-bold tracking-tight md:block">
+            Ruang<span className="text-[#A3E635]">Kuliah</span>
+          </span>
+        </Link>
       </div>
 
       {/* Profile Greeting */}
-      <div className="relative z-10 border-b border-white/10 px-4 py-6">
+      <div className="relative z-10 shrink-0 border-b border-white/10 px-4 py-6">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-white/20 bg-white/10">
             <UserRound size={23} className="text-violet-100" />
@@ -155,11 +171,9 @@ export default function AdminSidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="relative z-10 border-t border-white/10 p-4">
+      <div className="relative z-10 shrink-0 border-t border-white/10 p-4">
         <div className="hidden rounded-xl border border-white/10 bg-white/5 p-3 md:block">
-          <p className="text-xs font-medium text-white">
-            RuangKuliah
-          </p>
+          <p className="text-xs font-medium text-white">RuangKuliah</p>
           <p className="mt-1 text-[11px] text-violet-200">
             Sistem Reservasi Ruangan Kampus
           </p>

@@ -2,8 +2,10 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
+import { LogOut } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 export default function Navbar() {
@@ -24,14 +26,12 @@ export default function Navbar() {
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-
   const navClass = (href: string) =>
     `rounded-full px-5 py-2 text-sm font-medium transition ${
       isActive(href)
         ? "bg-[#A3E635] text-black"
         : "text-white/90 hover:text-[#A3E635]"
     }`;
-
 
   const mobileNavClass = (href: string) =>
     `block rounded-xl px-4 py-3 text-sm font-medium transition ${
@@ -42,6 +42,9 @@ export default function Navbar() {
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
+  const logoutButtonClass =
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-[#A3E635] px-5 py-3 text-sm font-semibold text-[#1E293B] shadow-sm transition hover:bg-[#95D52C]";
+
   return (
     <nav className="sticky top-0 z-50 bg-transparent px-4 pt-4">
       <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between rounded-full bg-[#6D28D9] px-6 py-3 shadow-lg lg:px-8">
@@ -49,8 +52,17 @@ export default function Navbar() {
         <Link
           href="/"
           onClick={closeMobileMenu}
-          className="flex items-center gap-2"
+          className="flex shrink-0 items-center gap-1"
         >
+          <Image
+            src="/ruangkuliah-mascot.png"
+            alt="Maskot RuangKuliah"
+            width={72}
+            height={72}
+            priority
+            className="h-16 w-16 object-contain"
+          />
+
           <span className="text-lg font-bold tracking-tight text-white">
             Ruang<span className="text-[#A3E635]">Kuliah</span>
           </span>
@@ -66,18 +78,15 @@ export default function Navbar() {
             Ruangan
           </Link>
 
-          {user && user.role !== "admin" && (
-            <Link
-              href="/reservations"
-              className={navClass("/reservations")}
-            >
-              Reservasi
-            </Link>
-          )}
-
           {user?.role === "admin" && (
             <Link href="/admin" className={navClass("/admin")}>
               Dashboard Admin
+            </Link>
+          )}
+
+          {user && user.role !== "admin" && (
+            <Link href="/reservations" className={navClass("/reservations")}>
+              Reservasi
             </Link>
           )}
         </div>
@@ -85,7 +94,7 @@ export default function Navbar() {
         {/* Desktop Authentication */}
         <div className="hidden items-center gap-3 md:flex">
           {loading ? (
-            <div className="h-9 w-20 animate-pulse rounded-lg bg-slate-100" />
+            <div className="h-9 w-20 animate-pulse rounded-lg bg-white/20" />
           ) : user ? (
             <>
               <span className="text-sm font-medium text-white">
@@ -94,9 +103,10 @@ export default function Navbar() {
 
               <button
                 onClick={handleLogout}
-                className="rounded-lg border border-white/30 px-4 py-2 text-sm font-medium text-white transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                className={logoutButtonClass}
               >
-                Logout
+                <LogOut size={18} />
+                Keluar
               </button>
             </>
           ) : (
@@ -175,6 +185,16 @@ export default function Navbar() {
               Ruangan
             </Link>
 
+            {user?.role === "admin" && (
+              <Link
+                href="/admin"
+                onClick={closeMobileMenu}
+                className={mobileNavClass("/admin")}
+              >
+              Dashboard Admin
+              </Link>
+            )}
+
             {user && user.role !== "admin" && (
               <Link
                 href="/reservations"
@@ -184,21 +204,11 @@ export default function Navbar() {
                 Reservasi
               </Link>
             )}
-
-            {user?.role === "admin" && (
-              <Link
-                href="/admin"
-                onClick={closeMobileMenu}
-                className={mobileNavClass("/admin")}
-              >
-                Dashboard Admin
-              </Link>
-            )}
           </div>
 
           <div className="mt-4 border-t border-white/20 pt-4">
             {loading ? (
-              <div className="h-9 animate-pulse rounded-lg bg-slate-100" />
+              <div className="h-9 animate-pulse rounded-lg bg-white/20" />
             ) : user ? (
               <div className="flex flex-col gap-3">
                 <span className="text-sm font-medium text-white">
@@ -207,9 +217,10 @@ export default function Navbar() {
 
                 <button
                   onClick={handleLogout}
-                  className="w-full rounded-xl border border-red-200 px-4 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                  className={`w-full ${logoutButtonClass}`}
                 >
-                  Logout
+                  <LogOut size={18} />
+                  Keluar
                 </button>
               </div>
             ) : (
@@ -237,5 +248,3 @@ export default function Navbar() {
     </nav>
   );
 }
-
-

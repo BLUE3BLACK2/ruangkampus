@@ -171,12 +171,6 @@ function RoomDetailContent() {
     <PublicLayout>
       <section className="min-h-screen bg-slate-50">
         <div className="mx-auto max-w-7xl px-6 py-10 lg:px-8">
-          <Link
-            href={backHref}
-            className="text-sm font-medium text-[#6D28D9] hover:text-[#5B21B6]"
-          >
-            &larr; {backLabel}
-          </Link>
 
           {loading && (
             <div className="py-20 text-center text-slate-500">
