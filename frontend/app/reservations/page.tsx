@@ -1,7 +1,7 @@
 ﻿
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import PublicLayout from "@/components/public/PublicLayout";
 import api from "@/services/api";
@@ -25,30 +25,67 @@ interface Reservation {
   room?: Room;
 }
 
+interface ReservationApiResponse {
+  data?: Reservation[];
+  message?: string;
+}
+
 export default function ReservationsPage() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancelLoading, setCancelLoading] = useState<number | null>(null);
 
-  const fetchReservations = async () => {
+  const fetchReservations = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
     try {
-      const response = await api.get("/reservations");
-      setReservations(response.data.data || []);
-    } catch (err: any) {
-      console.error("Reservation fetch error:", err.response?.data);
-      setError(
-        err.response?.data?.message ||
-          "Gagal memuat data reservasi. Silakan login kembali."
+      const response = await api.get<ReservationApiResponse>(
+        "/reservations",
+        {
+          params: {
+            per_page: 100,
+          },
+        }
       );
+
+      const reservationData = response.data?.data;
+
+      if (!Array.isArray(reservationData)) {
+        setReservations([]);
+        return;
+      }
+
+      // Tampilkan reservasi terbaru terlebih dahulu.
+      const sortedReservations = [...reservationData].sort(
+        (a, b) => b.id - a.id
+      );
+
+      setReservations(sortedReservations);
+    } catch (err: unknown) {
+      const errorMessage =
+        typeof err === "object" &&
+        err !== null &&
+        "response" in err &&
+        typeof err.response === "object" &&
+        err.response !== null &&
+        "data" in err.response &&
+        typeof err.response.data === "object" &&
+        err.response.data !== null &&
+        "message" in err.response.data
+          ? String(err.response.data.message)
+          : "Gagal memuat data reservasi. Silakan login kembali.";
+
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchReservations();
-  }, []);
+  }, [fetchReservations]);
 
   const handleCancel = async (id: number) => {
     const confirmed = window.confirm(
@@ -63,26 +100,49 @@ export default function ReservationsPage() {
     try {
       const response = await api.patch(`/reservations/${id}/cancel`);
 
-      alert(response.data.message || "Reservasi berhasil dibatalkan.");
-
-      await fetchReservations();
-    } catch (err: any) {
-      console.error("Cancel reservation error:", err.response?.data);
-
-      setError(
-        err.response?.data?.message ||
-          "Reservasi gagal dibatalkan."
+      window.alert(
+        response.data.message || "Reservasi berhasil dibatalkan."
       );
 
-      if (err.response?.data?.errors) {
-        const firstError = Object.values(
-          err.response.data.errors
-        ).flat()[0];
+      await fetchReservations();
+    } catch (err: unknown) {
+      const errorData =
+        typeof err === "object" &&
+        err !== null &&
+        "response" in err &&
+        typeof err.response === "object" &&
+        err.response !== null &&
+        "data" in err.response
+          ? err.response.data
+          : null;
+
+      let errorMessage = "Reservasi gagal dibatalkan.";
+
+      if (
+        typeof errorData === "object" &&
+        errorData !== null &&
+        "message" in errorData
+      ) {
+        errorMessage = String(errorData.message);
+      }
+
+      if (
+        typeof errorData === "object" &&
+        errorData !== null &&
+        "errors" in errorData &&
+        typeof errorData.errors === "object" &&
+        errorData.errors !== null
+      ) {
+        const firstError = Object.values(errorData.errors)
+          .flat()
+          .find(Boolean);
 
         if (firstError) {
-          setError(String(firstError));
+          errorMessage = String(firstError);
         }
       }
+
+      setError(errorMessage);
     } finally {
       setCancelLoading(null);
     }
@@ -159,6 +219,14 @@ export default function ReservationsPage() {
           {!loading && error && (
             <div className="mt-8 rounded-xl border border-red-200 bg-red-50 p-5 text-red-600">
               {error}
+
+              <button
+                type="button"
+                onClick={fetchReservations}
+                className="ml-3 font-semibold underline"
+              >
+                Coba lagi
+              </button>
             </div>
           )}
 
@@ -181,7 +249,7 @@ export default function ReservationsPage() {
             </div>
           )}
 
-          {!loading && reservations.length > 0 && (
+          {!loading && !error && reservations.length > 0 && (
             <div className="mt-8 space-y-6">
               {reservations.map((reservation) => (
                 <div
@@ -201,7 +269,8 @@ export default function ReservationsPage() {
                         </h2>
 
                         <p className="mt-1 text-sm text-slate-500">
-                          {reservation.room?.room_code || "-"} Â·{" "}
+                          {reservation.room?.room_code || "-"}{" "}
+                          {"\u00B7"}{" "}
                           {reservation.room?.building || "-"}
                         </p>
                       </div>
@@ -274,9 +343,8 @@ export default function ReservationsPage() {
                       reservation.status === "approved") && (
                       <div className="mt-6 border-t border-slate-200 pt-5">
                         <button
-                          onClick={() =>
-                            handleCancel(reservation.id)
-                          }
+                          type="button"
+                          onClick={() => handleCancel(reservation.id)}
                           disabled={cancelLoading === reservation.id}
                           className="rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                         >
@@ -296,4 +364,3 @@ export default function ReservationsPage() {
     </PublicLayout>
   );
 }
-

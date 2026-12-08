@@ -55,24 +55,23 @@ export default function AdminHeader() {
   };
 
   const actionButtonClass =
-    "inline-flex items-center justify-center gap-2 rounded-xl bg-[#A3E635] px-3 py-2.5 text-sm font-semibold text-[#1E293B] shadow-sm transition hover:bg-[#95D52C] md:px-4";
+    "inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[#A3E635] px-3 py-2.5 text-sm font-semibold text-[#1E293B] shadow-sm transition hover:bg-[#95D52C] md:flex-none md:px-4";
 
   return (
-    <header className="flex min-h-24 items-center justify-between gap-4 border-b border-slate-100 bg-white px-5 py-4 md:px-8">
-      {/* Judul Halaman */}
-      <div className="min-w-0">
-        <p className="text-sm text-slate-500">
-          Panel Administrasi
-        </p>
-        <h2 className="truncate text-xl font-bold text-slate-900 md:text-2xl">
-          Dashboard Admin
-        </h2>
-      </div>
+    <header className="relative z-30 flex flex-col gap-3 border-b border-slate-100 bg-white px-4 py-4 sm:px-5 md:min-h-24 md:flex-row md:items-center md:justify-between md:gap-4 md:px-8">
+      {/* Baris Judul dan Notifikasi */}
+      <div className="flex min-w-0 items-center justify-between gap-3 md:block">
+        <div className="min-w-0">
+          <p className="text-xs text-slate-500 sm:text-sm">
+            Panel Administrasi
+          </p>
+          <h2 className="truncate text-lg font-bold text-slate-900 sm:text-xl md:text-2xl">
+            Dashboard Admin
+          </h2>
+        </div>
 
-      {/* Aksi Header */}
-      <div className="flex items-center gap-2 md:gap-3">
         {/* Notifikasi */}
-        <div className="relative">
+        <div className="relative shrink-0 md:absolute md:right-[22rem]">
           <button
             type="button"
             aria-label="Notifikasi"
@@ -90,7 +89,7 @@ export default function AdminHeader() {
           </button>
 
           {notificationOpen && (
-            <div className="absolute right-0 top-full z-50 mt-3 w-80 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xl">
+            <div className="absolute right-0 top-full z-50 mt-3 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xl">
               <div className="border-b border-slate-100 px-4 py-3">
                 <p className="text-sm font-semibold text-slate-800">
                   Notifikasi
@@ -128,26 +127,29 @@ export default function AdminHeader() {
             </div>
           )}
         </div>
+      </div>
 
-        {/* Beranda */}
+      {/* Tombol Aksi */}
+      <div className="flex w-full items-center gap-2 md:w-auto md:gap-3">
         <button
           type="button"
           onClick={handleGoHome}
           className={actionButtonClass}
         >
-          <House size={18} />
+          <House size={18} className="shrink-0" />
           <span>Beranda</span>
         </button>
 
-        {/* Logout Langsung */}
         <button
           type="button"
           onClick={handleLogout}
           disabled={loggingOut}
           className={`${actionButtonClass} disabled:cursor-not-allowed disabled:opacity-50`}
         >
-          <LogOut size={18} />
-          <span>{loggingOut ? "Keluar..." : "Keluar"}</span>
+          <LogOut size={18} className="shrink-0" />
+          <span className="truncate">
+            {loggingOut ? "Keluar..." : "Keluar"}
+          </span>
         </button>
       </div>
     </header>

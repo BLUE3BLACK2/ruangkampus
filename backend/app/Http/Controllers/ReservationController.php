@@ -16,6 +16,7 @@ use Illuminate\Validation\ValidationException;
 
 class ReservationController extends Controller
 {
+
     /** Riwayat reservasi milik pengguna yang sedang login. */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -30,13 +31,15 @@ class ReservationController extends Controller
                 filled($validated['status'] ?? null),
                 fn($q) => $q->where('status', $validated['status'])
             )
-            ->orderByDesc('reservation_date')
-            ->orderByDesc('start_time')
+            // Reservasi yang baru dibuat ditampilkan terlebih dahulu.
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate($validated['per_page'] ?? 10)
             ->withQueryString();
 
         return ReservationResource::collection($paginator);
     }
+
 
     /** Detail reservasi: hanya pemilik atau admin. */
     public function show(Request $request, Reservation $reservation): JsonResponse

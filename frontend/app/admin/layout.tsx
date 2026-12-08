@@ -1,7 +1,19 @@
 
+import type { Metadata } from "next";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
 import AdminGuard from "@/components/admin/AdminGuard";
+
+export const metadata: Metadata = {
+    title: {
+        default: "Dashboard Admin",
+        template: "%s | Admin RuangKuliah",
+    },
+    robots: {
+        index: false,
+        follow: false,
+    },
+};
 
 export default function AdminLayout({
     children,

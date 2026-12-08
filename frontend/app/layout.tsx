@@ -17,16 +17,20 @@ const geistMono = Geist_Mono({
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
+const siteTitle = "RuangKuliah | Sistem Reservasi Ruangan Kampus";
+
+const siteDescription =
+  "RuangKuliah adalah platform reservasi ruangan kampus yang memudahkan mahasiswa dan dosen mencari informasi ruangan, memeriksa ketersediaan, dan mengajukan reservasi.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
   title: {
-    default: "RuangKuliah | Reservasi Ruangan Kampus",
+    default: siteTitle,
     template: "%s | RuangKuliah",
   },
 
-  description:
-    "RuangKuliah adalah platform reservasi ruangan kampus yang memudahkan mahasiswa dan dosen mencari serta memesan ruangan.",
+  description: siteDescription,
 
   icons: {
     icon: "/logo.png",
@@ -35,9 +39,8 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "RuangKuliah | Reservasi Ruangan Kampus",
-    description:
-      "Platform reservasi ruangan kampus yang memudahkan mahasiswa dan dosen mencari serta memesan ruangan.",
+    title: siteTitle,
+    description: siteDescription,
     siteName: "RuangKuliah",
     type: "website",
     locale: "id_ID",
@@ -46,9 +49,8 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "RuangKuliah | Reservasi Ruangan Kampus",
-    description:
-      "Platform reservasi ruangan kampus untuk mahasiswa dan dosen.",
+    title: siteTitle,
+    description: siteDescription,
     images: ["/opengraph-image.png"],
   },
 };
@@ -60,8 +62,7 @@ const jsonLd = {
       "@type": "WebSite",
       name: "RuangKuliah",
       url: siteUrl,
-      description:
-        "Platform reservasi ruangan kampus yang memudahkan mahasiswa dan dosen mencari serta memesan ruangan.",
+      description: siteDescription,
     },
     {
       "@type": "Organization",
@@ -88,6 +89,7 @@ export default function RootLayout({
             __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
           }}
         />
+
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
