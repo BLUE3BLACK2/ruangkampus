@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { Check, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import api from "@/services/api";
@@ -115,7 +116,7 @@ function RoomCarousel({
                     key={reasonIndex}
                     className="flex gap-2 text-xs leading-5 text-slate-600"
                   >
-                    <span className="text-[#6D28D9]">âœ“</span>
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#6D28D9]" />
                     <span>{reason}</span>
                   </li>
                 )
@@ -150,7 +151,7 @@ function RoomCarousel({
               className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
               aria-label="Rekomendasi sebelumnya"
             >
-              â†
+              <ChevronLeft className="h-4 w-4" />
             </button>
 
             <button
@@ -163,7 +164,7 @@ function RoomCarousel({
               className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
               aria-label="Rekomendasi berikutnya"
             >
-              â†’
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -298,7 +299,7 @@ export default function HeroSection() {
       >
         <div className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#6D28D9]">
-            âœ¦
+            <Sparkles className="h-5 w-5" />
           </span>
 
           <h3 className="text-sm font-bold text-slate-900">
@@ -649,7 +650,7 @@ export default function HeroSection() {
                 {/* Suggestion */}
                 <div className="mt-6 rounded-2xl bg-violet-50/70 p-4">
                   <p className="text-xs font-semibold text-[#5B21B6]">
-                    <span className="mr-2">✦</span>
+                    <Sparkles className="mr-2 inline h-3.5 w-3.5" />
                     Tips pencarian
                   </p>
 

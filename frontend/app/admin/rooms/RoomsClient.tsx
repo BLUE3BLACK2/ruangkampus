@@ -1,7 +1,7 @@
 ﻿
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     Search,
     Plus,
@@ -41,6 +41,7 @@ interface Room {
     capacity: number;
     description: string | null;
     image: string | null;
+    images?: string[] | null;
     status: RoomStatus;
     facilities: Facility[];
     created_at: string | null;
@@ -110,6 +111,125 @@ function StatusBadge({ status }: { status: RoomStatus }) {
     );
 }
 
+function StatusFilterDropdown({
+    value,
+    onChange,
+}: {
+    value: string;
+    onChange: (value: string) => void;
+}) {
+    const [isOpen, setIsOpen] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
+
+    const options = [
+        { value: "", label: "Semua Status" },
+        { value: "available", label: "Tersedia" },
+        { value: "maintenance", label: "Pemeliharaan" },
+        { value: "inactive", label: "Tidak Aktif" },
+    ];
+
+    const selectedOption =
+        options.find((option) => option.value === value) ?? options[0];
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (
+                dropdownRef.current &&
+                !dropdownRef.current.contains(event.target as Node)
+            ) {
+                setIsOpen(false);
+            }
+        };
+
+        const handleEscape = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setIsOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("keydown", handleEscape);
+
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("keydown", handleEscape);
+        };
+    }, []);
+
+    return (
+        <div ref={dropdownRef} className="relative w-full sm:w-44">
+            <button
+                type="button"
+                onClick={() => setIsOpen((current) => !current)}
+                aria-haspopup="listbox"
+                aria-expanded={isOpen}
+                className={`flex w-full items-center justify-between gap-3 rounded-xl border bg-white py-2.5 pl-3 pr-3 text-sm font-medium shadow-sm outline-none transition ${
+                    isOpen
+                        ? "border-[#6D28D9] ring-2 ring-violet-100"
+                        : "border-slate-200 hover:border-violet-300"
+                }`}
+            >
+                <span className="flex min-w-0 items-center gap-2">
+                    <Filter
+                        size={16}
+                        className="shrink-0 text-[#6D28D9]"
+                    />
+
+                    <span className="truncate text-slate-700">
+                        {selectedOption.label}
+                    </span>
+                </span>
+
+                <ChevronRight
+                    size={16}
+                    className={`shrink-0 text-slate-400 transition-transform ${
+                        isOpen ? "-rotate-90" : "rotate-90"
+                    }`}
+                />
+            </button>
+
+            {isOpen && (
+                <div
+                    role="listbox"
+                    aria-label="Filter status ruangan"
+                    className="absolute left-0 top-full z-30 mt-2 w-full overflow-hidden rounded-xl border border-slate-100 bg-white p-1.5 shadow-xl shadow-slate-200/70"
+                >
+                    {options.map((option) => {
+                        const isSelected = value === option.value;
+
+                        return (
+                            <button
+                                key={option.value}
+                                type="button"
+                                role="option"
+                                aria-selected={isSelected}
+                                onClick={() => {
+                                    onChange(option.value);
+                                    setIsOpen(false);
+                                }}
+                                className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition ${
+                                    isSelected
+                                        ? "bg-violet-50 font-semibold text-[#6D28D9]"
+                                        : "text-slate-600 hover:bg-slate-50 hover:text-[#6D28D9]"
+                                }`}
+                            >
+                                <span>{option.label}</span>
+
+                                {isSelected && (
+                                    <CheckCircle2
+                                        size={16}
+                                        className="shrink-0 text-[#6D28D9]"
+                                    />
+                                )}
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+        </div>
+    );
+}
+
 function getErrorMessage(error: unknown) {
     const err = error as {
         response?: {
@@ -127,7 +247,18 @@ function getErrorMessage(error: unknown) {
         if (firstError) return firstError;
     }
 
-    return err.response?.data?.message || "Terjadi kesalahan. Silakan coba kembali.";
+    return (
+        err.response?.data?.message ||
+        "Terjadi kesalahan. Silakan coba kembali."
+    );
+}
+
+function getImageUrl(image: string) {
+    if (image.startsWith("http://") || image.startsWith("https://")) {
+        return image;
+    }
+
+    return `http://127.0.0.1:8000/storage/${image.replace(/^\/+/, "")}`;
 }
 
 export default function RoomsClient() {
@@ -160,8 +291,19 @@ export default function RoomsClient() {
 
     const [selected, setSelected] = useState<Room | null>(null);
     const [form, setForm] = useState<RoomForm>(initialForm);
-    const [imageFile, setImageFile] = useState<File | null>(null);
-    const [imagePreview, setImagePreview] = useState("");
+
+    const [imageFiles, setImageFiles] = useState<File[]>([]);
+    const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+
+    useEffect(() => {
+        return () => {
+            imagePreviews.forEach((url) => {
+                if (url.startsWith("blob:")) {
+                    URL.revokeObjectURL(url);
+                }
+            });
+        };
+    }, [imagePreviews]);
 
     const fetchRooms = useCallback(async () => {
         setLoading(true);
@@ -239,19 +381,23 @@ export default function RoomsClient() {
         setModalType(null);
         setSelected(null);
         setForm(initialForm);
+        setImageFiles([]);
+        setImagePreviews([]);
+        setError("");
     };
 
     const openCreate = () => {
         setSelected(null);
         setForm(initialForm);
+        setImageFiles([]);
+        setImagePreviews([]);
         setModalType("create");
         setError("");
-        setImageFile(null);
-        setImagePreview("");
     };
 
     const openEdit = (room: Room) => {
         setSelected(room);
+
         setForm({
             room_code: room.room_code,
             room_name: room.room_name,
@@ -263,14 +409,20 @@ export default function RoomsClient() {
             status: room.status,
             facilities: room.facilities.map((facility) => facility.id),
         });
+
+        setImageFiles([]);
+
+        const existingImages =
+            room.images && room.images.length > 0
+                ? room.images
+                : room.image
+                  ? [room.image]
+                  : [];
+
+        setImagePreviews(existingImages.map(getImageUrl));
+
         setModalType("edit");
         setError("");
-        setImageFile(null);
-        setImagePreview(
-            room.image
-                ? `http://127.0.0.1:8000/storage/${room.image}`
-                : ""
-        );
     };
 
     const openDetail = (room: Room) => {
@@ -292,7 +444,9 @@ export default function RoomsClient() {
             !form.building.trim() ||
             !form.capacity
         ) {
-            setError("Lengkapi kode, nama, gedung, dan kapasitas ruangan.");
+            setError(
+                "Lengkapi kode, nama, gedung, dan kapasitas ruangan."
+            );
             return;
         }
 
@@ -310,9 +464,9 @@ export default function RoomsClient() {
             payload.append(`facilities[${index}]`, String(id));
         });
 
-        if (imageFile) {
-            payload.append("image", imageFile);
-        }
+        imageFiles.forEach((file) => {
+            payload.append("images[]", file);
+        });
 
         setSaving(true);
         setError("");
@@ -320,23 +474,30 @@ export default function RoomsClient() {
         try {
             if (modalType === "create") {
                 await api.post("/rooms", payload, {
-                    headers: { "Content-Type": "multipart/form-data" },
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                    },
                 });
+
                 setNotice("Ruangan berhasil ditambahkan.");
             } else if (modalType === "edit" && selected) {
                 payload.append("_method", "PUT");
 
                 await api.post(`/rooms/${selected.id}`, payload, {
-                    headers: { "Content-Type": "multipart/form-data" },
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                    },
                 });
+
                 setNotice("Data ruangan berhasil diperbarui.");
             }
 
             setModalType(null);
             setSelected(null);
             setForm(initialForm);
-            setImageFile(null);
-            setImagePreview("");
+            setImageFiles([]);
+            setImagePreviews([]);
+
             await fetchRooms();
         } catch (err) {
             setError(getErrorMessage(err));
@@ -353,6 +514,7 @@ export default function RoomsClient() {
 
         try {
             await api.delete(`/rooms/${selected.id}`);
+
             setNotice("Ruangan berhasil dihapus.");
             setModalType(null);
             setSelected(null);
@@ -376,6 +538,43 @@ export default function RoomsClient() {
                 ? current.facilities.filter((id) => id !== facilityId)
                 : [...current.facilities, facilityId],
         }));
+    };
+
+    const handleImageChange = (
+        event: React.ChangeEvent<HTMLInputElement>
+    ) => {
+        const files = Array.from(event.target.files || []);
+
+        if (files.length > 10) {
+            setError("Maksimal 10 gambar ruangan.");
+            event.target.value = "";
+            return;
+        }
+
+        const invalidFile = files.find(
+            (file) =>
+                !["image/jpeg", "image/png", "image/webp"].includes(
+                    file.type
+                ) ||
+                file.size > 2 * 1024 * 1024
+        );
+
+        if (invalidFile) {
+            setError(
+                "Setiap gambar harus JPG, PNG, atau WEBP dan maksimal 2 MB."
+            );
+            event.target.value = "";
+            return;
+        }
+
+        setError("");
+        setImageFiles(files);
+
+        const previews = files.map((file) =>
+            URL.createObjectURL(file)
+        );
+
+        setImagePreviews(previews);
     };
 
     const availableOnPage = rooms.filter(
@@ -530,25 +729,13 @@ export default function RoomsClient() {
                                 />
                             </div>
 
-                            <div className="relative">
-                                <Filter
-                                    size={16}
-                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                                />
-                                <select
-                                    value={status}
-                                    onChange={(e) => {
-                                        setStatus(e.target.value);
-                                        setPage(1);
-                                    }}
-                                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-sm text-slate-600 outline-none focus:border-violet-400 sm:w-44"
-                                >
-                                    <option value="">Semua Status</option>
-                                    <option value="available">Tersedia</option>
-                                    <option value="maintenance">Pemeliharaan</option>
-                                    <option value="inactive">Tidak Aktif</option>
-                                </select>
-                            </div>
+                            <StatusFilterDropdown
+                                value={status}
+                                onChange={(value) => {
+                                    setStatus(value);
+                                    setPage(1);
+                                }}
+                            />
 
                             <input
                                 type="number"
@@ -709,7 +896,6 @@ export default function RoomsClient() {
                     </table>
                 </div>
 
-
                 {/* Pagination */}
                 <div className="flex flex-col gap-3 border-t border-slate-100 px-5 py-4">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -727,7 +913,9 @@ export default function RoomsClient() {
 
                         <div className="flex items-center gap-2">
                             <button
-                                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                                onClick={() =>
+                                    setPage((current) => Math.max(1, current - 1))
+                                }
                                 disabled={page <= 1 || loading}
                                 className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                             >
@@ -809,7 +997,8 @@ export default function RoomsClient() {
                                             : "Detail Ruangan"}
                                 </h2>
                                 <p className="mt-1 text-xs text-slate-500">
-                                    {selected?.room_code || "Lengkapi informasi ruangan"}
+                                    {selected?.room_code ||
+                                        "Lengkapi informasi ruangan"}
                                 </p>
                             </div>
 
@@ -866,7 +1055,8 @@ export default function RoomsClient() {
                                         Deskripsi
                                     </p>
                                     <p className="mt-2 rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-700">
-                                        {selected.description || "Belum ada deskripsi."}
+                                        {selected.description ||
+                                            "Belum ada deskripsi."}
                                     </p>
                                 </div>
 
@@ -892,13 +1082,15 @@ export default function RoomsClient() {
                                     </div>
                                 </div>
 
-                                {selected.image && (
+                                {(selected.images?.length || selected.image) && (
                                     <div>
                                         <p className="text-xs font-semibold text-slate-400">
-                                            Path Gambar
+                                            Gambar Ruangan
                                         </p>
-                                        <p className="mt-2 break-all text-sm text-slate-600">
-                                            {selected.image}
+                                        <p className="mt-2 text-sm text-slate-600">
+                                            {selected.images?.length ||
+                                                (selected.image ? 1 : 0)}{" "}
+                                            gambar tersimpan
                                         </p>
                                     </div>
                                 )}
@@ -910,7 +1102,7 @@ export default function RoomsClient() {
                                         Apakah kamu yakin ingin menghapus ruangan ini?
                                     </p>
                                     <p className="mt-1 text-xs">
-                                        {selected.room_code} Â· {selected.room_name}
+                                        {selected.room_code} · {selected.room_name}
                                     </p>
                                 </div>
                                 <p className="text-sm leading-relaxed text-slate-500">
@@ -934,7 +1126,10 @@ export default function RoomsClient() {
                                         <input
                                             value={form.room_code}
                                             onChange={(e) =>
-                                                setForm({ ...form, room_code: e.target.value })
+                                                setForm({
+                                                    ...form,
+                                                    room_code: e.target.value,
+                                                })
                                             }
                                             placeholder="Contoh: R-101"
                                             maxLength={20}
@@ -949,7 +1144,10 @@ export default function RoomsClient() {
                                         <input
                                             value={form.room_name}
                                             onChange={(e) =>
-                                                setForm({ ...form, room_name: e.target.value })
+                                                setForm({
+                                                    ...form,
+                                                    room_name: e.target.value,
+                                                })
                                             }
                                             placeholder="Nama ruangan"
                                             className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
@@ -963,7 +1161,10 @@ export default function RoomsClient() {
                                         <input
                                             value={form.building}
                                             onChange={(e) =>
-                                                setForm({ ...form, building: e.target.value })
+                                                setForm({
+                                                    ...form,
+                                                    building: e.target.value,
+                                                })
                                             }
                                             placeholder="Contoh: Gedung A"
                                             className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
@@ -980,7 +1181,10 @@ export default function RoomsClient() {
                                             max="255"
                                             value={form.floor}
                                             onChange={(e) =>
-                                                setForm({ ...form, floor: e.target.value })
+                                                setForm({
+                                                    ...form,
+                                                    floor: e.target.value,
+                                                })
                                             }
                                             placeholder="Contoh: 2"
                                             className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
@@ -997,7 +1201,10 @@ export default function RoomsClient() {
                                             max="1000"
                                             value={form.capacity}
                                             onChange={(e) =>
-                                                setForm({ ...form, capacity: e.target.value })
+                                                setForm({
+                                                    ...form,
+                                                    capacity: e.target.value,
+                                                })
                                             }
                                             placeholder="Jumlah orang"
                                             className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
@@ -1019,8 +1226,12 @@ export default function RoomsClient() {
                                             className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-violet-400"
                                         >
                                             <option value="available">Tersedia</option>
-                                            <option value="maintenance">Pemeliharaan</option>
-                                            <option value="inactive">Tidak Aktif</option>
+                                            <option value="maintenance">
+                                                Pemeliharaan
+                                            </option>
+                                            <option value="inactive">
+                                                Tidak Aktif
+                                            </option>
                                         </select>
                                     </div>
                                 </div>
@@ -1034,13 +1245,17 @@ export default function RoomsClient() {
                                         maxLength={5000}
                                         value={form.description}
                                         onChange={(e) =>
-                                            setForm({ ...form, description: e.target.value })
+                                            setForm({
+                                                ...form,
+                                                description: e.target.value,
+                                            })
                                         }
                                         placeholder="Deskripsi ruangan..."
                                         className="w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                                     />
                                 </div>
 
+                                {/* Multiple Image Upload */}
                                 <div>
                                     <label className="mb-2 block text-sm font-semibold text-slate-700">
                                         Gambar Ruangan
@@ -1049,32 +1264,35 @@ export default function RoomsClient() {
                                     <input
                                         type="file"
                                         accept="image/jpeg,image/png,image/webp"
-                                        onChange={(e) => {
-                                            const file = e.target.files?.[0] || null;
-                                            setImageFile(file);
-
-                                            if (file) {
-                                                const reader = new FileReader();
-                                                reader.onloadend = () => {
-                                                    setImagePreview(reader.result as string);
-                                                };
-                                                reader.readAsDataURL(file);
-                                            }
-                                        }}
+                                        multiple
+                                        onChange={handleImageChange}
                                         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700"
                                     />
 
                                     <p className="mt-1 text-xs text-slate-400">
-                                        Format JPG, PNG, atau WEBP. Maksimal 2 MB.
+                                        Pilih maksimal 10 gambar. Format JPG,
+                                        PNG, atau WEBP. Maksimal 2 MB per gambar.
+                                        Jika sedang mengedit, pilih gambar baru
+                                        untuk mengganti galeri yang tersimpan.
                                     </p>
 
-                                    {imagePreview && (
-                                        <div className="mt-3">
-                                            <img
-                                                src={imagePreview}
-                                                alt="Preview gambar ruangan"
-                                                className="h-48 w-full rounded-xl border border-slate-200 object-cover"
-                                            />
+                                    {imagePreviews.length > 0 && (
+                                        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                            {imagePreviews.map((preview, index) => (
+                                                <div
+                                                    key={`${preview}-${index}`}
+                                                    className="relative overflow-hidden rounded-xl border border-slate-200"
+                                                >
+                                                    <img
+                                                        src={preview}
+                                                        alt={`Preview gambar ruangan ${index + 1}`}
+                                                        className="h-32 w-full object-cover"
+                                                    />
+                                                    <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-2 py-1 text-xs font-medium text-white">
+                                                        Gambar {index + 1}
+                                                    </span>
+                                                </div>
+                                            ))}
                                         </div>
                                     )}
                                 </div>
@@ -1091,8 +1309,8 @@ export default function RoomsClient() {
 
                                     {facilities.length === 0 ? (
                                         <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
-                                            Belum ada data fasilitas. Tambahkan melalui
-                                            halaman Manajemen Fasilitas.
+                                            Belum ada data fasilitas. Tambahkan
+                                            melalui halaman Manajemen Fasilitas.
                                         </p>
                                     ) : (
                                         <div className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-2">
@@ -1103,8 +1321,14 @@ export default function RoomsClient() {
                                                 >
                                                     <input
                                                         type="checkbox"
-                                                        checked={form.facilities.includes(facility.id)}
-                                                        onChange={() => toggleFacility(facility.id)}
+                                                        checked={form.facilities.includes(
+                                                            facility.id
+                                                        )}
+                                                        onChange={() =>
+                                                            toggleFacility(
+                                                                facility.id
+                                                            )
+                                                        }
                                                         className="h-4 w-4 rounded border-slate-300 accent-violet-600"
                                                     />
                                                     {facility.name}
@@ -1153,4 +1377,3 @@ export default function RoomsClient() {
         </div>
     );
 }
-

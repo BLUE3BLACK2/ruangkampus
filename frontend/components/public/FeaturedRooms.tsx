@@ -10,6 +10,8 @@ interface Facility {
   name: string;
 }
 
+type DemandLevel = "low" | "medium" | "high";
+
 interface Room {
   id: number;
   room_code: string;
@@ -20,7 +22,30 @@ interface Room {
   image: string | null;
   status: "available" | "maintenance" | "inactive";
   facilities: Facility[];
+  recent_reservations_count: number;
+  demand_level: DemandLevel;
 }
+
+const demandConfig: Record<
+  DemandLevel,
+  { label: string; dot: string; badge: string }
+> = {
+  low: {
+    label: "Rendah",
+    dot: "bg-emerald-500",
+    badge: "border-emerald-100 bg-emerald-50 text-emerald-700",
+  },
+  medium: {
+    label: "Sedang",
+    dot: "bg-amber-500",
+    badge: "border-amber-100 bg-amber-50 text-amber-700",
+  },
+  high: {
+    label: "Tinggi",
+    dot: "bg-red-500",
+    badge: "border-red-100 bg-red-50 text-red-700",
+  },
+};
 
 export default function FeaturedRooms() {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -126,121 +151,135 @@ export default function FeaturedRooms() {
         {/* Room Cards */}
         {!loading && !error && rooms.length > 0 && (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {rooms.map((room) => (
-              <article
-                key={room.id}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-              >
-                {/* Image */}
-                <div className="relative h-52 overflow-hidden bg-slate-100">
-                  {room.image ? (
-                    <img
-                      src={`http://127.0.0.1:8000/storage/${room.image}`}
-                      alt={room.room_name}
-                      className="h-full w-full object-cover transition duration-500 hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full flex-col items-center justify-center text-slate-400">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        className="h-12 w-12"
-                      >
-                        <path d="M3 21h18M5 21V7l7-4 7 4v14" />
-                        <path d="M9 21v-6h6v6" />
-                      </svg>
-                      <span className="mt-2 text-sm">
-                        Foto Ruangan
-                      </span>
-                    </div>
-                  )}
+            {rooms.map((room) => {
+              const demand = demandConfig[room.demand_level] ?? demandConfig.low;
 
-                  <span
-                    className={`absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-semibold ${
-                      room.status === "available"
-                        ? "bg-green-50 text-green-700"
+              return (
+                <article
+                  key={room.id}
+                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                >
+                  {/* Image */}
+                  <div className="relative h-52 overflow-hidden bg-slate-100">
+                    {room.image ? (
+                      <img
+                        src={`http://127.0.0.1:8000/storage/${room.image}`}
+                        alt={room.room_name}
+                        className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full flex-col items-center justify-center text-slate-400">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          className="h-12 w-12"
+                        >
+                          <path d="M3 21h18M5 21V7l7-4 7 4v14" />
+                          <path d="M9 21v-6h6v6" />
+                        </svg>
+                        <span className="mt-2 text-sm">
+                          Foto Ruangan
+                        </span>
+                      </div>
+                    )}
+
+                    <span
+                      className={`absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-semibold ${
+                        room.status === "available"
+                          ? "bg-green-50 text-green-700"
+                          : room.status === "maintenance"
+                            ? "bg-amber-50 text-amber-700"
+                            : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {room.status === "available"
+                        ? "Tersedia"
                         : room.status === "maintenance"
-                          ? "bg-amber-50 text-amber-700"
-                          : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {room.status === "available"
-                      ? "Tersedia"
-                      : room.status === "maintenance"
-                        ? "Maintenance"
-                        : "Tidak Aktif"}
-                  </span>
-                </div>
-
-                {/* Content */}
-                <div className="p-5">
-                  <p className="text-xs font-semibold text-[#6D28D9]">
-                    {room.room_code}
-                  </p>
-
-                  <h3 className="mt-1 text-lg font-bold text-slate-900">
-                    {room.room_name}
-                  </h3>
-
-                  <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
-                    <span className="flex items-center gap-2">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        className="h-4 w-4 text-[#6D28D9]"
-                      >
-                        <path d="M3 21h18M5 21V7l7-4 7 4v14" />
-                      </svg>
-                      {room.building}
-                    </span>
-
-                    <span className="flex items-center gap-2">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        className="h-4 w-4 text-[#6D28D9]"
-                      >
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                        <circle cx="9" cy="7" r="4" />
-                        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-                      </svg>
-                      {room.capacity} orang
+                          ? "Maintenance"
+                          : "Tidak Aktif"}
                     </span>
                   </div>
 
-                  {room.facilities?.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {room.facilities.slice(0, 3).map((facility) => (
-                        <span
-                          key={facility.id}
-                          className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"
-                        >
-                          {facility.name}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+                  {/* Content */}
+                  <div className="p-5">
+                    <p className="text-xs font-semibold text-[#6D28D9]">
+                      {room.room_code}
+                    </p>
 
-                  <Link
-                    href={`/rooms/${room.id}?from=home`}
-                    className="mt-5 block rounded-xl bg-[#A3E635] px-4 py-2.5 text-center text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C]"
-                  >
-                    Lihat Detail
-                  </Link>
-                </div>
-              </article>
-            ))}
+                    <h3 className="mt-1 text-lg font-bold text-slate-900">
+                      {room.room_name}
+                    </h3>
+
+                    {/* Demand Indicator */}
+                    <div className="mt-3">
+                      <span
+                        title={`${room.recent_reservations_count ?? 0} reservasi disetujui dalam 30 hari terakhir`}
+                        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${demand.badge}`}
+                      >
+                        <span className={`h-2 w-2 rounded-full ${demand.dot}`} />
+                        {demand.label}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
+                      <span className="flex items-center gap-2">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          className="h-4 w-4 text-[#6D28D9]"
+                        >
+                          <path d="M3 21h18M5 21V7l7-4 7 4v14" />
+                        </svg>
+                        {room.building}
+                      </span>
+
+                      <span className="flex items-center gap-2">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          className="h-4 w-4 text-[#6D28D9]"
+                        >
+                          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                          <circle cx="9" cy="7" r="4" />
+                          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                        {room.capacity} orang
+                      </span>
+                    </div>
+
+                    {room.facilities?.length > 0 && (
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {room.facilities.slice(0, 3).map((facility) => (
+                          <span
+                            key={facility.id}
+                            className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"
+                          >
+                            {facility.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <Link
+                      href={`/rooms/${room.id}?from=home`}
+                      className="mt-5 block rounded-xl bg-[#A3E635] px-4 py-2.5 text-center text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C]"
+                    >
+                      Lihat Detail
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
     </section>
   );
 }
-

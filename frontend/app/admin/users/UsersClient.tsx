@@ -1,13 +1,13 @@
-﻿
-"use client";
+﻿"use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     Search,
     Plus,
     RefreshCw,
     ChevronLeft,
     ChevronRight,
+    ChevronDown,
     Eye,
     Pencil,
     Trash2,
@@ -83,6 +83,13 @@ const roleStyles: Record<UserRole, string> = {
     dosen: "bg-emerald-50 text-emerald-700 ring-emerald-200",
 };
 
+const roleOptions: { value: string; label: string }[] = [
+    { value: "", label: "Semua Role" },
+    { value: "admin", label: "Admin" },
+    { value: "mahasiswa", label: "Mahasiswa" },
+    { value: "dosen", label: "Dosen" },
+];
+
 function RoleBadge({ role }: { role: UserRole }) {
     return (
         <span
@@ -137,6 +144,9 @@ export default function UsersClient() {
 
     const [search, setSearch] = useState("");
     const [role, setRole] = useState("");
+    const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
+    const roleDropdownRef = useRef<HTMLDivElement>(null);
+
     const [page, setPage] = useState(1);
     const [goToPage, setGoToPage] = useState("");
 
@@ -151,6 +161,31 @@ export default function UsersClient() {
 
     const [selected, setSelected] = useState<User | null>(null);
     const [form, setForm] = useState<UserForm>(initialForm);
+
+    useEffect(() => {
+        const handleOutsideClick = (event: MouseEvent) => {
+            if (
+                roleDropdownRef.current &&
+                !roleDropdownRef.current.contains(event.target as Node)
+            ) {
+                setRoleDropdownOpen(false);
+            }
+        };
+
+        const handleEscape = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setRoleDropdownOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleOutsideClick);
+        document.addEventListener("keydown", handleEscape);
+
+        return () => {
+            document.removeEventListener("mousedown", handleOutsideClick);
+            document.removeEventListener("keydown", handleEscape);
+        };
+    }, []);
 
     const fetchUsers = useCallback(async () => {
         setLoading(true);
@@ -201,6 +236,7 @@ export default function UsersClient() {
     const resetFilters = () => {
         setSearch("");
         setRole("");
+        setRoleDropdownOpen(false);
         setPage(1);
     };
 
@@ -346,6 +382,9 @@ export default function UsersClient() {
 
     const isFiltered = Boolean(search || role);
 
+    const selectedRoleLabel =
+        roleOptions.find((option) => option.value === role)?.label || "Semua Role";
+
     return (
         <div className="space-y-6">
             {/* Heading */}
@@ -484,24 +523,77 @@ export default function UsersClient() {
                                 />
                             </div>
 
-                            <div className="relative">
-                                <Filter
-                                    size={16}
-                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                                />
-                                <select
-                                    value={role}
-                                    onChange={(e) => {
-                                        setRole(e.target.value);
-                                        setPage(1);
-                                    }}
-                                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-sm text-slate-600 outline-none focus:border-violet-400 sm:w-44"
+                            {/* Custom Role Filter */}
+                            <div
+                                ref={roleDropdownRef}
+                                className="relative w-full sm:w-44"
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setRoleDropdownOpen((open) => !open)
+                                    }
+                                    aria-expanded={roleDropdownOpen}
+                                    className={`flex w-full items-center justify-between gap-3 rounded-xl border bg-white py-2.5 pl-3 pr-3 text-sm shadow-sm outline-none transition ${
+                                        roleDropdownOpen
+                                            ? "border-violet-400 ring-2 ring-violet-100"
+                                            : "border-slate-200 hover:border-violet-300"
+                                    }`}
                                 >
-                                    <option value="">Semua Role</option>
-                                    <option value="admin">Admin</option>
-                                    <option value="mahasiswa">Mahasiswa</option>
-                                    <option value="dosen">Dosen</option>
-                                </select>
+                                    <span className="flex min-w-0 items-center gap-2.5">
+                                        <Filter
+                                            size={16}
+                                            className="shrink-0 text-[#6D28D9]"
+                                        />
+                                        <span
+                                            className={`truncate ${
+                                                role
+                                                    ? "font-semibold text-slate-700"
+                                                    : "text-slate-500"
+                                            }`}
+                                        >
+                                            {selectedRoleLabel}
+                                        </span>
+                                    </span>
+
+                                    <ChevronDown
+                                        size={16}
+                                        className={`shrink-0 text-slate-400 transition-transform ${
+                                            roleDropdownOpen ? "rotate-180" : ""
+                                        }`}
+                                    />
+                                </button>
+
+                                {roleDropdownOpen && (
+                                    <div className="absolute right-0 top-full z-30 mt-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-200/60">
+                                        {roleOptions.map((option) => {
+                                            const isSelected = role === option.value;
+
+                                            return (
+                                                <button
+                                                    key={option.value}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setRole(option.value);
+                                                        setPage(1);
+                                                        setRoleDropdownOpen(false);
+                                                    }}
+                                                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition ${
+                                                        isSelected
+                                                            ? "bg-violet-50 font-semibold text-[#6D28D9]"
+                                                            : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"
+                                                    }`}
+                                                >
+                                                    <span>{option.label}</span>
+
+                                                    {isSelected && (
+                                                        <span className="h-1.5 w-1.5 rounded-full bg-[#6D28D9]" />
+                                                    )}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -588,13 +680,20 @@ export default function UsersClient() {
                                                 {user.nim || user.nip || "-"}
                                             </p>
                                             <p className="mt-1 text-xs text-slate-400">
-                                                {user.nim ? "NIM" : user.nip ? "NIP" : "Tidak ada"}
+                                                {user.nim
+                                                    ? "NIM"
+                                                    : user.nip
+                                                      ? "NIP"
+                                                      : "Tidak ada"}
                                             </p>
                                         </td>
 
                                         <td className="px-5 py-4">
                                             <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                                                <CalendarDays size={15} className="text-slate-400" />
+                                                <CalendarDays
+                                                    size={15}
+                                                    className="text-slate-400"
+                                                />
                                                 {user.reservations_count}
                                             </div>
                                         </td>
@@ -624,7 +723,14 @@ export default function UsersClient() {
                                                 <button
                                                     onClick={() => openDelete(user)}
                                                     title="Hapus"
-                                                    disabled={user.id === Number(localStorage.getItem("current_user_id"))}
+                                                    disabled={
+                                                        user.id ===
+                                                        Number(
+                                                            localStorage.getItem(
+                                                                "current_user_id"
+                                                            )
+                                                        )
+                                                    }
                                                     className="rounded-lg border border-red-200 p-2 text-red-500 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-30"
                                                 >
                                                     <Trash2 size={16} />
@@ -655,7 +761,9 @@ export default function UsersClient() {
 
                 <div className="flex items-center gap-2">
                     <button
-                        onClick={() => setPage((current) => Math.max(1, current - 1))}
+                        onClick={() =>
+                            setPage((current) => Math.max(1, current - 1))
+                        }
                         disabled={page <= 1 || loading}
                         className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                     >
@@ -668,7 +776,9 @@ export default function UsersClient() {
 
                     <button
                         onClick={() =>
-                            setPage((current) => Math.min(meta.last_page, current + 1))
+                            setPage((current) =>
+                                Math.min(meta.last_page, current + 1)
+                            )
                         }
                         disabled={page >= meta.last_page || loading}
                         className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
@@ -733,7 +843,8 @@ export default function UsersClient() {
                                             : "Detail Pengguna"}
                                 </h2>
                                 <p className="mt-1 text-xs text-slate-500">
-                                    {selected?.email || "Lengkapi informasi pengguna"}
+                                    {selected?.email ||
+                                        "Lengkapi informasi pengguna"}
                                 </p>
                             </div>
 
@@ -775,7 +886,11 @@ export default function UsersClient() {
                                             {selected.nim || selected.nip || "-"}
                                         </p>
                                         <p className="mt-1 text-xs text-slate-500">
-                                            {selected.nim ? "Nomor Induk Mahasiswa" : selected.nip ? "Nomor Induk Pegawai" : "Tidak tersedia"}
+                                            {selected.nim
+                                                ? "Nomor Induk Mahasiswa"
+                                                : selected.nip
+                                                  ? "Nomor Induk Pegawai"
+                                                  : "Tidak tersedia"}
                                         </p>
                                     </div>
 
@@ -817,7 +932,7 @@ export default function UsersClient() {
                                         Apakah kamu yakin ingin menghapus pengguna ini?
                                     </p>
                                     <p className="mt-1 text-xs">
-                                        {selected.name} Â· {selected.email}
+                                        {selected.name} · {selected.email}
                                     </p>
                                 </div>
                                 <p className="text-sm leading-relaxed text-slate-500">
@@ -841,7 +956,10 @@ export default function UsersClient() {
                                         <input
                                             value={form.name}
                                             onChange={(e) =>
-                                                setForm({ ...form, name: e.target.value })
+                                                setForm({
+                                                    ...form,
+                                                    name: e.target.value,
+                                                })
                                             }
                                             placeholder="Masukkan nama lengkap"
                                             maxLength={255}
@@ -857,7 +975,10 @@ export default function UsersClient() {
                                             type="email"
                                             value={form.email}
                                             onChange={(e) =>
-                                                setForm({ ...form, email: e.target.value })
+                                                setForm({
+                                                    ...form,
+                                                    email: e.target.value,
+                                                })
                                             }
                                             placeholder="contoh@email.com"
                                             maxLength={255}
@@ -899,7 +1020,10 @@ export default function UsersClient() {
                                             <input
                                                 value={form.nim}
                                                 onChange={(e) =>
-                                                    setForm({ ...form, nim: e.target.value })
+                                                    setForm({
+                                                        ...form,
+                                                        nim: e.target.value,
+                                                    })
                                                 }
                                                 placeholder="Masukkan NIM"
                                                 maxLength={20}
@@ -909,7 +1033,10 @@ export default function UsersClient() {
                                             <input
                                                 value={form.nip}
                                                 onChange={(e) =>
-                                                    setForm({ ...form, nip: e.target.value })
+                                                    setForm({
+                                                        ...form,
+                                                        nip: e.target.value,
+                                                    })
                                                 }
                                                 placeholder="Masukkan NIP"
                                                 maxLength={20}
@@ -946,7 +1073,10 @@ export default function UsersClient() {
                                                 type="password"
                                                 value={form.password}
                                                 onChange={(e) =>
-                                                    setForm({ ...form, password: e.target.value })
+                                                    setForm({
+                                                        ...form,
+                                                        password: e.target.value,
+                                                    })
                                                 }
                                                 placeholder="Minimal 8 karakter"
                                                 autoComplete="new-password"
@@ -1014,4 +1144,3 @@ export default function UsersClient() {
         </div>
     );
 }
-

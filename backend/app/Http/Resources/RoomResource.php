@@ -12,6 +12,16 @@ class RoomResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $recentReservationsCount = (int) (
+            $this->recent_reservations_count ?? 0
+        );
+
+        /*
+         * demand_level sudah dihitung oleh RoomController
+         * berdasarkan distribusi reservasi seluruh ruangan.
+         */
+        $demandLevel = $this->demand_level ?? 'low';
+
         return [
             'id' => $this->id,
             'room_code' => $this->room_code,
@@ -20,10 +30,30 @@ class RoomResource extends JsonResource
             'floor' => $this->floor,
             'capacity' => $this->capacity,
             'description' => $this->description,
+
+            // Gambar utama lama
             'image' => $this->image,
+
+            // Daftar multiple images
+            'images' => $this->images ?? [],
+
             'status' => $this->status,
-            'approved_reservations_count' => $this->approved_reservations_count ?? 0,
-            'facilities' => FacilityResource::collection($this->whenLoaded('facilities')),
+
+            // Jumlah reservasi disetujui sepanjang waktu
+            'approved_reservations_count' => (int) (
+                $this->approved_reservations_count ?? 0
+            ),
+
+            // Jumlah reservasi disetujui dalam 30 hari terakhir
+            'recent_reservations_count' => $recentReservationsCount,
+
+            // Tingkat permintaan berdasarkan distribusi aktual
+            'demand_level' => $demandLevel,
+
+            'facilities' => FacilityResource::collection(
+                $this->whenLoaded('facilities')
+            ),
+
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

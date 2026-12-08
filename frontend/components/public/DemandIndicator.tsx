@@ -77,8 +77,6 @@ export default function DemandIndicator() {
     fetchDemand();
   }, []);
 
-  const hasHistory = data?.history_available === true;
-
   return (
     <section className="border-y border-slate-200 bg-slate-50/80 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -179,14 +177,12 @@ export default function DemandIndicator() {
                   {loading
                     ? "..."
                     : error
-                    ? "-"
-                    : data?.summary[level.key] ?? 0}
+                      ? "-"
+                      : data?.summary[level.key] ?? 0}
                 </p>
 
                 <p className="text-xs text-slate-500">
-                  {hasHistory
-                    ? "Bucket waktu teridentifikasi"
-                    : "Bucket waktu teridentifikasi"}
+                  Bucket waktu teridentifikasi
                 </p>
               </div>
 
@@ -210,66 +206,7 @@ export default function DemandIndicator() {
             </article>
           ))}
         </div>
-
-        {/* Data Status */}
-        <div className="mt-6 rounded-xl border border-violet-100 bg-violet-50/70 p-5">
-          <div className="flex items-start gap-3">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              className="mt-0.5 h-5 w-5 shrink-0 text-[#6D28D9]"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M12 8h.01M11 12h1v4h1" />
-            </svg>
-
-            <div>
-              <p className="text-sm font-semibold text-slate-800">
-                {loading
-                  ? "Memuat data permintaan..."
-                  : error
-                  ? "Data tidak dapat dimuat"
-                  : hasHistory
-                  ? "Data historis tersedia"
-                  : "Data historis belum mencukupi"}
-              </p>
-
-              <p className="mt-1 text-xs leading-6 text-slate-600">
-                {loading
-                  ? "Mengambil informasi permintaan ruangan."
-                  : error
-                  ? "Terjadi kesalahan saat mengambil data. Silakan coba kembali nanti."
-                  : data?.message}
-              </p>
-
-              {!loading && !error && data && (
-                <p className="mt-2 text-xs leading-5 text-slate-500">
-                  Jam operasional: {data.operating_hours.start} â€“{" "}
-                  {data.operating_hours.end}
-                  {data.observation_period.start_date &&
-                    data.observation_period.end_date && (
-                      <>
-                        {" "} | Periode pengamatan:{" "}
-                        {data.observation_period.start_date} â€“{" "}
-                        {data.observation_period.end_date}
-                      </>
-                    )}
-                </p>
-              )}
-
-              {!loading && !error && data?.coverage_note && (
-                <p className="mt-1 text-xs leading-5 text-slate-500">
-                  {data.coverage_note}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );
 }
-

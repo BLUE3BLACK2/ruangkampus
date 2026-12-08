@@ -24,10 +24,8 @@ interface Room {
   status: "available" | "maintenance" | "inactive";
   facilities: Facility[];
   approved_reservations_count: number;
-}
-
-interface PopularRoom extends Room {
-  approved_reservations_count: number;
+  recent_reservations_count: number;
+  demand_level: "low" | "medium" | "high";
 }
 
 interface Pagination {
@@ -41,6 +39,7 @@ export default function RoomsPage() {
   const [popularRooms, setPopularRooms] = useState<Room[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
+
   const [pagination, setPagination] = useState<Pagination>({
     current_page: 1,
     last_page: 1,
@@ -49,41 +48,57 @@ export default function RoomsPage() {
 
   const [search, setSearch] = useState("");
   const [capacity, setCapacity] = useState("");
-  const [status, setStatus] = useState("");
-  const [facilityId, setFacilityId] = useState("");
+  const [selectedFacilityIds, setSelectedFacilityIds] = useState<number[]>([]);
+
+  const [showCapacityOptions, setShowCapacityOptions] = useState(false);
+  const [showFacilityOptions, setShowFacilityOptions] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchRooms = useCallback(async (page = 1) => {
-    setLoading(true);
-    setError("");
+  const capacityOptions = [
+    { value: "", label: "Semua Kapasitas" },
+    { value: "10", label: "10 Orang" },
+    { value: "20", label: "20 Orang" },
+    { value: "30", label: "30 Orang" },
+    { value: "50", label: "50 Orang" },
+    { value: "100", label: "100 Orang" },
+  ];
 
-    try {
-      const params: Record<string, string | number> = {
-        page,
-        per_page: 9,
-      };
+  const fetchRooms = useCallback(
+    async (page = 1) => {
+      setLoading(true);
+      setError("");
 
-      if (search.trim()) params.search = search.trim();
-      if (capacity) params.min_capacity = capacity;
-      if (status) params.status = status;
+      try {
+        const params: Record<string, string | number> = {
+          page,
+          per_page: 9,
+        };
 
-      const response = await api.get("/rooms", { params });
+        if (search.trim()) params.search = search.trim();
+        if (capacity) params.min_capacity = capacity;
 
-      setRooms(response.data.data);
-      setPagination({
-        current_page: response.data.meta.current_page,
-        last_page: response.data.meta.last_page,
-        total: response.data.meta.total,
-      });
-    } catch {
-      setError("Gagal memuat data ruangan. Pastikan server Laravel berjalan.");
-      setRooms([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [search, capacity, status]);
+        const response = await api.get("/rooms", { params });
+
+        setRooms(response.data.data);
+
+        setPagination({
+          current_page: response.data.meta.current_page,
+          last_page: response.data.meta.last_page,
+          total: response.data.meta.total,
+        });
+      } catch {
+        setError(
+          "Gagal memuat data ruangan. Pastikan server Laravel berjalan."
+        );
+        setRooms([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [search, capacity]
+  );
 
   useEffect(() => {
     const fetchFacilities = async () => {
@@ -131,7 +146,7 @@ export default function RoomsPage() {
     }, 300);
 
     return () => clearTimeout(timeout);
-  }, [fetchRooms, facilityId]);
+  }, [fetchRooms]);
 
   const toggleFavorite = async (roomId: number) => {
     if (!localStorage.getItem("auth_token")) {
@@ -154,12 +169,23 @@ export default function RoomsPage() {
     }
   };
 
+  const toggleFacility = (facilityId: number) => {
+    setSelectedFacilityIds((prev) =>
+      prev.includes(facilityId)
+        ? prev.filter((id) => id !== facilityId)
+        : [...prev, facilityId]
+    );
+  };
+
   const filteredRooms = rooms
     .filter((room) => {
-      if (!facilityId) return true;
+      if (selectedFacilityIds.length === 0) return true;
 
-      return room.facilities?.some(
-        (facility) => facility.id === Number(facilityId)
+      const roomFacilityIds =
+        room.facilities?.map((facility) => facility.id) ?? [];
+
+      return selectedFacilityIds.every((facilityId) =>
+        roomFacilityIds.includes(facilityId)
       );
     })
     .sort((a, b) => {
@@ -176,8 +202,9 @@ export default function RoomsPage() {
   const resetFilters = () => {
     setSearch("");
     setCapacity("");
-    setStatus("");
-    setFacilityId("");
+    setSelectedFacilityIds([]);
+    setShowCapacityOptions(false);
+    setShowFacilityOptions(false);
   };
 
   const statusLabel = (roomStatus: Room["status"]) => {
@@ -186,11 +213,52 @@ export default function RoomsPage() {
     return "Tidak Aktif";
   };
 
+  const demandLabel = (level: Room["demand_level"]) => {
+    if (level === "low") return "Rendah";
+    if (level === "medium") return "Sedang";
+    return "Tinggi";
+  };
+
+  const demandStyle = (level: Room["demand_level"]) => {
+    if (level === "low") {
+      return {
+        dot: "bg-emerald-500",
+        badge: "border-emerald-100 bg-emerald-50 text-emerald-700",
+      };
+    }
+
+    if (level === "medium") {
+      return {
+        dot: "bg-amber-500",
+        badge: "border-amber-100 bg-amber-50 text-amber-700",
+      };
+    }
+
+    return {
+      dot: "bg-red-500",
+      badge: "border-red-100 bg-red-50 text-red-700",
+    };
+  };
+
+  const DemandBadge = ({ room }: { room: Room }) => {
+    const style = demandStyle(room.demand_level);
+
+    return (
+      <span
+        title={`${room.recent_reservations_count ?? 0} reservasi disetujui dalam 30 hari terakhir`}
+        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${style.badge}`}
+      >
+        <span className={`h-2 w-2 rounded-full ${style.dot}`} />
+        {demandLabel(room.demand_level)}
+      </span>
+    );
+  };
+
   return (
     <PublicLayout>
-      <section className="bg-slate-50 min-h-screen">
+      <section className="min-h-screen bg-slate-50">
         {/* Header */}
-        <div className="bg-white border-b border-slate-200">
+        <div className="border-b border-slate-200 bg-white">
           <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
             <span className="text-sm font-semibold text-[#6D28D9]">
               KATALOG RUANGAN
@@ -210,7 +278,7 @@ export default function RoomsPage() {
         <div className="mx-auto max-w-7xl px-6 py-10 lg:px-8">
           {/* Filters */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {/* Search */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-700">
@@ -226,94 +294,151 @@ export default function RoomsPage() {
                 />
               </div>
 
-              {/* Capacity */}
-              <div>
+              {/* Capacity Dropdown */}
+              <div className="relative">
                 <label className="mb-2 block text-sm font-medium text-slate-700">
                   Kapasitas Minimum
                 </label>
 
-                <select
-                  value={capacity}
-                  onChange={(e) => setCapacity(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-[#6D28D9]"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCapacityOptions((prev) => !prev);
+                    setShowFacilityOptions(false);
+                  }}
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-sm text-slate-700 outline-none transition hover:border-[#6D28D9] focus:border-[#6D28D9]"
                 >
-                  <option value="" className="bg-white text-slate-700">
-                    Semua Kapasitas
-                  </option>
-                  <option value="10" className="bg-white text-slate-700">
-                    10 Orang
-                  </option>
-                  <option value="20" className="bg-white text-slate-700">
-                    20 Orang
-                  </option>
-                  <option value="30" className="bg-white text-slate-700">
-                    30 Orang
-                  </option>
-                  <option value="50" className="bg-white text-slate-700">
-                    50 Orang
-                  </option>
-                  <option value="100" className="bg-white text-slate-700">
-                    100 Orang
-                  </option>
-                </select>
+                  <span>
+                    {capacity
+                      ? `${capacity} Orang`
+                      : "Semua Kapasitas"}
+                  </span>
+
+                  <svg
+                    className={`h-4 w-4 transition-transform ${
+                      showCapacityOptions ? "rotate-180" : ""
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="m6 9 6 6 6-6"
+                    />
+                  </svg>
+                </button>
+
+                {showCapacityOptions && (
+                  <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                    {capacityOptions.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => {
+                          setCapacity(option.value);
+                          setShowCapacityOptions(false);
+                        }}
+                        className={`w-full rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-violet-50 ${
+                          capacity === option.value
+                            ? "bg-violet-50 font-semibold text-[#6D28D9]"
+                            : "text-slate-700"
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {/* Status */}
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Status
-                </label>
-
-                <select
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-[#6D28D9]"
-                >
-                  <option value="" className="bg-white text-slate-700">
-                    Semua Status
-                  </option>
-                  <option value="available" className="bg-white text-slate-700">
-                    Tersedia
-                  </option>
-                  <option value="maintenance" className="bg-white text-slate-700">
-                    Maintenance
-                  </option>
-                  <option value="inactive" className="bg-white text-slate-700">
-                    Tidak Aktif
-                  </option>
-                </select>
-              </div>
-
-              {/* Facility */}
-              <div>
+              {/* Facility Dropdown */}
+              <div className="relative">
                 <label className="mb-2 block text-sm font-medium text-slate-700">
                   Fasilitas
                 </label>
 
-                <select
-                  value={facilityId}
-                  onChange={(e) => setFacilityId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-[#6D28D9]"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowFacilityOptions((prev) => !prev);
+                    setShowCapacityOptions(false);
+                  }}
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-sm text-slate-700 outline-none transition hover:border-[#6D28D9] focus:border-[#6D28D9]"
                 >
-                  <option value="" className="bg-white text-slate-700">
-                    Semua Fasilitas
-                  </option>
+                  <span>
+                    {selectedFacilityIds.length === 0
+                      ? "Semua Fasilitas"
+                      : `${selectedFacilityIds.length} fasilitas dipilih`}
+                  </span>
 
-                  {facilities.map((facility) => (
-                    <option
-                      key={facility.id}
-                      value={facility.id}
-                      className="bg-white text-slate-700"
-                    >
-                      {facility.name}
-                    </option>
-                  ))}
-                </select>
+                  <svg
+                    className={`h-4 w-4 transition-transform ${
+                      showFacilityOptions ? "rotate-180" : ""
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="m6 9 6 6 6-6"
+                    />
+                  </svg>
+                </button>
+
+                {showFacilityOptions && (
+                  <div className="absolute z-30 mt-2 max-h-60 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+                    {facilities.length === 0 ? (
+                      <p className="text-sm text-slate-400">
+                        Fasilitas belum tersedia.
+                      </p>
+                    ) : (
+                      <div className="space-y-1">
+                        {facilities.map((facility) => (
+                          <label
+                            key={facility.id}
+                            className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-violet-50"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={selectedFacilityIds.includes(
+                                facility.id
+                              )}
+                              onChange={() =>
+                                toggleFacility(facility.id)
+                              }
+                              className="h-4 w-4 rounded border-slate-300 accent-[#6D28D9]"
+                            />
+
+                            <span>{facility.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+
+                    {selectedFacilityIds.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedFacilityIds([])}
+                        className="mt-2 w-full border-t border-slate-100 pt-2 text-left text-xs font-medium text-[#6D28D9] hover:text-[#5B21B6]"
+                      >
+                        Hapus pilihan
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
+            {/* Reset Filters */}
             <div className="mt-4 flex justify-end">
               <button
+                type="button"
                 onClick={resetFilters}
                 className="text-sm font-medium text-[#6D28D9] transition hover:text-[#5B21B6]"
               >
@@ -335,7 +460,8 @@ export default function RoomsPage() {
                 </h2>
 
                 <p className="mt-1 text-sm text-slate-500">
-                  Ruangan dengan jumlah reservasi disetujui terbanyak.
+                  Ruangan dengan jumlah reservasi disetujui terbanyak
+                  dalam 30 hari terakhir.
                 </p>
               </div>
 
@@ -344,9 +470,9 @@ export default function RoomsPage() {
                   <Link
                     key={room.id}
                     href={`/rooms/${room.id}`}
-                    className="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-3">
                       <span
                         className={`rounded-full px-3 py-1 text-sm font-bold ${
                           index === 0
@@ -360,7 +486,7 @@ export default function RoomsPage() {
                       </span>
 
                       <span className="text-sm font-medium text-[#6D28D9]">
-                        {room.approved_reservations_count} reservasi
+                        {room.recent_reservations_count} reservasi
                       </span>
                     </div>
 
@@ -369,8 +495,12 @@ export default function RoomsPage() {
                     </h3>
 
                     <p className="mt-1 text-sm text-slate-500">
-                      {room.room_code} Â· {room.building}
+                      {room.room_code} · {room.building}
                     </p>
+
+                    <div className="mt-3">
+                      <DemandBadge room={room} />
+                    </div>
 
                     <p className="mt-3 text-sm text-slate-600">
                       Kapasitas {room.capacity} orang
@@ -403,7 +533,9 @@ export default function RoomsPage() {
           {!loading && error && (
             <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-600">
               {error}
+
               <button
+                type="button"
                 onClick={() => fetchRooms(pagination.current_page)}
                 className="ml-2 font-semibold underline"
               >
@@ -420,12 +552,12 @@ export default function RoomsPage() {
               </h3>
 
               <p className="mt-2 text-sm text-slate-500">
-                Coba ubah pencarian atau filter yang digunakan.
+                Coba ubah pencarian atau fasilitas yang dipilih.
               </p>
             </div>
           )}
 
-          {/* Room cards */}
+          {/* Room Cards */}
           {!loading && !error && filteredRooms.length > 0 && (
             <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filteredRooms.map((room) => (
@@ -437,9 +569,9 @@ export default function RoomsPage() {
                   <div className="flex h-48 items-center justify-center bg-slate-100">
                     {room.image ? (
                       <img
-                          src={`http://127.0.0.1:8000/storage/${room.image}`}
-                          alt={room.room_name}
-                          className="h-full w-full object-cover"
+                        src={`http://127.0.0.1:8000/storage/${room.image}`}
+                        alt={room.room_name}
+                        className="h-full w-full object-cover"
                       />
                     ) : (
                       <div className="text-center text-slate-400">
@@ -453,6 +585,7 @@ export default function RoomsPage() {
                           <path d="M3 21h18M5 21V7l7-4 7 4v14" />
                           <path d="M9 21v-6h6v6" />
                         </svg>
+
                         <p className="mt-2 text-sm">Foto Ruangan</p>
                       </div>
                     )}
@@ -489,7 +622,11 @@ export default function RoomsPage() {
                           <svg
                             className="h-5 w-5"
                             viewBox="0 0 24 24"
-                            fill={favoriteIds.includes(room.id) ? "currentColor" : "none"}
+                            fill={
+                              favoriteIds.includes(room.id)
+                                ? "currentColor"
+                                : "none"
+                            }
                             stroke="currentColor"
                             strokeWidth="1.8"
                           >
@@ -515,6 +652,12 @@ export default function RoomsPage() {
                       </div>
                     </div>
 
+                    {/* Demand Indicator */}
+                    <div className="mt-3">
+                      <DemandBadge room={room} />
+                    </div>
+
+                    {/* Room Details */}
                     <div className="mt-4 space-y-2 text-sm text-slate-500">
                       <p>
                         <span className="font-medium text-slate-700">
@@ -538,6 +681,7 @@ export default function RoomsPage() {
                       </p>
                     </div>
 
+                    {/* Facilities */}
                     {room.facilities?.length > 0 && (
                       <div className="mt-4 flex flex-wrap gap-2">
                         {room.facilities.slice(0, 3).map((facility) => (
@@ -551,6 +695,7 @@ export default function RoomsPage() {
                       </div>
                     )}
 
+                    {/* Detail Button */}
                     <Link
                       href={`/rooms/${room.id}`}
                       className="mt-5 block rounded-xl bg-[#A3E635] px-4 py-2.5 text-center text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C]"
@@ -567,6 +712,7 @@ export default function RoomsPage() {
           {!loading && !error && pagination.last_page > 1 && (
             <div className="mt-10 flex items-center justify-center gap-3">
               <button
+                type="button"
                 disabled={pagination.current_page <= 1}
                 onClick={() => fetchRooms(pagination.current_page - 1)}
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
@@ -579,6 +725,7 @@ export default function RoomsPage() {
               </span>
 
               <button
+                type="button"
                 disabled={pagination.current_page >= pagination.last_page}
                 onClick={() => fetchRooms(pagination.current_page + 1)}
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
@@ -592,7 +739,3 @@ export default function RoomsPage() {
     </PublicLayout>
   );
 }
-
-
-
-

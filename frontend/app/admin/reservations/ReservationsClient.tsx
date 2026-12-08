@@ -1,6 +1,7 @@
-﻿"use client";
+﻿
+"use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     Search,
     CalendarDays,
@@ -16,6 +17,8 @@ import {
     X,
     ClipboardList,
     Filter,
+    Check,
+    ChevronDown,
 } from "lucide-react";
 
 import api from "@/services/api";
@@ -146,6 +149,371 @@ function StatusBadge({ status }: { status: ReservationStatus }) {
     );
 }
 
+/* =========================
+   CUSTOM STATUS DROPDOWN
+========================= */
+
+function StatusFilter({
+    value,
+    onChange,
+}: {
+    value: string;
+    onChange: (value: string) => void;
+}) {
+    const [open, setOpen] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
+
+    const selectedOption =
+        statusOptions.find((option) => option.value === value) ??
+        statusOptions[0];
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (
+                dropdownRef.current &&
+                !dropdownRef.current.contains(event.target as Node)
+            ) {
+                setOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
+
+    return (
+        <div ref={dropdownRef} className="relative w-full sm:w-44">
+            <Filter
+                size={16}
+                className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-[#6D28D9]"
+            />
+
+            <button
+                type="button"
+                onClick={() => setOpen((current) => !current)}
+                className={`flex w-full items-center justify-between gap-3 rounded-xl border bg-white py-2.5 pl-9 pr-3 text-left text-sm outline-none transition ${
+                    open
+                        ? "border-[#6D28D9] ring-2 ring-violet-100"
+                        : "border-slate-200 hover:border-violet-300"
+                }`}
+            >
+                <span className="truncate font-medium text-slate-600">
+                    {selectedOption.label}
+                </span>
+
+                <ChevronDown
+                    size={16}
+                    className={`shrink-0 text-[#6D28D9] transition-transform ${
+                        open ? "rotate-180" : ""
+                    }`}
+                />
+            </button>
+
+            {open && (
+                <div className="absolute left-0 top-full z-40 mt-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-200/60">
+                    {statusOptions.map((option) => {
+                        const active = value === option.value;
+
+                        return (
+                            <button
+                                key={option.value}
+                                type="button"
+                                onClick={() => {
+                                    onChange(option.value);
+                                    setOpen(false);
+                                }}
+                                className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition ${
+                                    active
+                                        ? "bg-violet-50 font-semibold text-[#6D28D9]"
+                                        : "text-slate-600 hover:bg-violet-50 hover:text-[#6D28D9]"
+                                }`}
+                            >
+                                <span>{option.label}</span>
+
+                                {active && (
+                                    <Check size={16} className="text-[#6D28D9]" />
+                                )}
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+        </div>
+    );
+}
+
+/* =========================
+   CUSTOM DATE PICKER
+========================= */
+
+function DateFilter({
+    value,
+    onChange,
+}: {
+    value: string;
+    onChange: (value: string) => void;
+}) {
+    const [open, setOpen] = useState(false);
+    const [viewDate, setViewDate] = useState(() => {
+        if (value) {
+            const [year, month, day] = value.split("-").map(Number);
+            return new Date(year, month - 1, day);
+        }
+
+        return new Date();
+    });
+
+    const calendarRef = useRef<HTMLDivElement>(null);
+
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+
+    const monthNames = [
+        "Januari",
+        "Februari",
+        "Maret",
+        "April",
+        "Mei",
+        "Juni",
+        "Juli",
+        "Agustus",
+        "September",
+        "Oktober",
+        "November",
+        "Desember",
+    ];
+
+    const weekDays = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const calendarDays = [
+        ...Array.from({ length: firstDay }, () => null),
+        ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
+    ];
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (
+                calendarRef.current &&
+                !calendarRef.current.contains(event.target as Node)
+            ) {
+                setOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
+
+    const formatDateValue = (date: Date) => {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+
+        return `${y}-${m}-${d}`;
+    };
+
+    const selectedDate = value
+        ? new Date(`${value}T00:00:00`)
+        : null;
+
+    const isSelected = (day: number) => {
+        if (!selectedDate) return false;
+
+        return (
+            selectedDate.getFullYear() === year &&
+            selectedDate.getMonth() === month &&
+            selectedDate.getDate() === day
+        );
+    };
+
+    const isToday = (day: number) => {
+        const today = new Date();
+
+        return (
+            today.getFullYear() === year &&
+            today.getMonth() === month &&
+            today.getDate() === day
+        );
+    };
+
+    const changeMonth = (direction: number) => {
+        setViewDate(new Date(year, month + direction, 1));
+    };
+
+    const chooseDate = (day: number) => {
+        const selected = new Date(year, month, day);
+
+        onChange(formatDateValue(selected));
+        setOpen(false);
+    };
+
+    const displayValue = value
+        ? formatDate(value)
+        : "Pilih tanggal";
+
+    return (
+        <div ref={calendarRef} className="relative w-full sm:w-44">
+            <button
+                type="button"
+                onClick={() => {
+                    if (!open && value) {
+                        const [y, m, d] = value.split("-").map(Number);
+                        setViewDate(new Date(y, m - 1, d));
+                    }
+
+                    setOpen((current) => !current);
+                }}
+                className={`flex w-full items-center justify-between gap-2 rounded-xl border bg-white py-2.5 pl-3 pr-3 text-left text-sm outline-none transition ${
+                    open
+                        ? "border-[#6D28D9] ring-2 ring-violet-100"
+                        : "border-slate-200 hover:border-violet-300"
+                }`}
+            >
+                <span className="flex min-w-0 items-center gap-2">
+                    <CalendarDays
+                        size={16}
+                        className="shrink-0 text-[#6D28D9]"
+                    />
+                    <span
+                        className={`truncate ${
+                            value
+                                ? "font-medium text-slate-600"
+                                : "text-slate-400"
+                        }`}
+                    >
+                        {displayValue}
+                    </span>
+                </span>
+
+                <ChevronDown
+                    size={16}
+                    className={`shrink-0 text-[#6D28D9] transition-transform ${
+                        open ? "rotate-180" : ""
+                    }`}
+                />
+            </button>
+
+            {open && (
+                <div className="absolute right-0 top-full z-50 mt-2 w-[280px] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-200/60 sm:left-0 sm:right-auto">
+                    {/* Calendar header */}
+                    <div className="mb-4 flex items-center justify-between">
+                        <div>
+                            <p className="text-sm font-bold text-slate-800">
+                                {monthNames[month]} {year}
+                            </p>
+                            <p className="mt-0.5 text-xs text-slate-400">
+                                Pilih tanggal reservasi
+                            </p>
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                            <button
+                                type="button"
+                                onClick={() => changeMonth(-1)}
+                                className="rounded-lg p-2 text-slate-500 transition hover:bg-violet-50 hover:text-[#6D28D9]"
+                                aria-label="Bulan sebelumnya"
+                            >
+                                <ChevronLeft size={17} />
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => changeMonth(1)}
+                                className="rounded-lg p-2 text-slate-500 transition hover:bg-violet-50 hover:text-[#6D28D9]"
+                                aria-label="Bulan berikutnya"
+                            >
+                                <ChevronRight size={17} />
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Weekdays */}
+                    <div className="mb-2 grid grid-cols-7">
+                        {weekDays.map((day) => (
+                            <div
+                                key={day}
+                                className="py-2 text-center text-[11px] font-semibold text-slate-400"
+                            >
+                                {day}
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Calendar days */}
+                    <div className="grid grid-cols-7 gap-y-1">
+                        {calendarDays.map((day, index) => {
+                            if (day === null) {
+                                return (
+                                    <div
+                                        key={`empty-${index}`}
+                                        className="h-8"
+                                    />
+                                );
+                            }
+
+                            const selected = isSelected(day);
+                            const today = isToday(day);
+
+                            return (
+                                <button
+                                    key={day}
+                                    type="button"
+                                    onClick={() => chooseDate(day)}
+                                    className={`mx-auto flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium transition ${
+                                        selected
+                                            ? "bg-[#6D28D9] text-white shadow-sm"
+                                            : today
+                                              ? "border border-violet-200 bg-violet-50 font-bold text-[#6D28D9]"
+                                              : "text-slate-600 hover:bg-violet-50 hover:text-[#6D28D9]"
+                                    }`}
+                                >
+                                    {day}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Calendar footer */}
+                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                onChange("");
+                                setOpen(false);
+                            }}
+                            className="text-xs font-semibold text-slate-500 transition hover:text-red-500"
+                        >
+                            Hapus tanggal
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const today = new Date();
+                                setViewDate(today);
+                                onChange(formatDateValue(today));
+                                setOpen(false);
+                            }}
+                            className="rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-[#6D28D9] transition hover:bg-violet-100"
+                        >
+                            Hari ini
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
 export default function ReservationsPage() {
     const [reservations, setReservations] = useState<Reservation[]>([]);
     const [meta, setMeta] = useState<PaginationMeta>({
@@ -175,7 +543,9 @@ export default function ReservationsPage() {
     const [notice, setNotice] = useState("");
 
     const [selected, setSelected] = useState<Reservation | null>(null);
-    const [modalType, setModalType] = useState<"detail" | "approve" | "reject" | null>(null);
+    const [modalType, setModalType] = useState<
+        "detail" | "approve" | "reject" | null
+    >(null);
     const [adminNotes, setAdminNotes] = useState("");
     const [processing, setProcessing] = useState(false);
 
@@ -184,15 +554,18 @@ export default function ReservationsPage() {
         setError("");
 
         try {
-            const response = await api.get<ReservationResponse>("/admin/reservations", {
-                params: {
-                    search: search || undefined,
-                    status: status || undefined,
-                    date: date || undefined,
-                    page,
-                    per_page: 10,
-                },
-            });
+            const response = await api.get<ReservationResponse>(
+                "/admin/reservations",
+                {
+                    params: {
+                        search: search || undefined,
+                        status: status || undefined,
+                        date: date || undefined,
+                        page,
+                        per_page: 10,
+                    },
+                }
+            );
 
             setReservations(response.data.data);
             setMeta(response.data.meta);
@@ -311,7 +684,10 @@ export default function ReservationsPage() {
                     disabled={loading}
                     className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50 disabled:opacity-50"
                 >
-                    <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+                    <RefreshCw
+                        size={16}
+                        className={loading ? "animate-spin" : ""}
+                    />
                     Perbarui Data
                 </button>
             </div>
@@ -356,7 +732,9 @@ export default function ReservationsPage() {
                     >
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-slate-500">{item.label}</p>
+                                <p className="text-sm text-slate-500">
+                                    {item.label}
+                                </p>
                                 <p className="mt-2 text-2xl font-bold text-slate-800">
                                     {loading ? "..." : item.value}
                                 </p>
@@ -402,6 +780,7 @@ export default function ReservationsPage() {
                         </div>
 
                         <div className="flex flex-col gap-3 sm:flex-row">
+                            {/* Search */}
                             <div className="relative min-w-0 sm:w-64">
                                 <Search
                                     size={17}
@@ -416,46 +795,26 @@ export default function ReservationsPage() {
                                     }}
                                     placeholder="Cari kode atau pemohon..."
                                     className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
-                                    
                                 />
                             </div>
 
-                            <div className="relative">
-                                <Filter
-                                    size={16}
-                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                                />
-                                <select
-                                    value={status}
-                                    onChange={(e) => {
-                                        setStatus(e.target.value);
-                                        setPage(1);
-                                    }}
-                                    className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-sm text-slate-600 outline-none focus:border-violet-400 sm:w-44"
-                                >
-                                    {statusOptions.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+                            {/* Custom Status Filter */}
+                            <StatusFilter
+                                value={status}
+                                onChange={(value) => {
+                                    setStatus(value);
+                                    setPage(1);
+                                }}
+                            />
 
-                            <div className="relative">
-                                <CalendarDays
-                                    size={16}
-                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                                />
-                                <input
-                                    type="date"
-                                    value={date}
-                                    onChange={(e) => {
-                                        setDate(e.target.value);
-                                        setPage(1);
-                                    }}
-                                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-600 outline-none focus:border-violet-400 sm:w-44"
-                                />
-                            </div>
+                            {/* Custom Date Filter */}
+                            <DateFilter
+                                value={date}
+                                onChange={(value) => {
+                                    setDate(value);
+                                    setPage(1);
+                                }}
+                            />
                         </div>
                     </div>
 
@@ -487,7 +846,10 @@ export default function ReservationsPage() {
                         <tbody className="divide-y divide-slate-100">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={7} className="px-5 py-16 text-center">
+                                    <td
+                                        colSpan={7}
+                                        className="px-5 py-16 text-center"
+                                    >
                                         <RefreshCw
                                             size={24}
                                             className="mx-auto animate-spin text-violet-500"
@@ -499,7 +861,10 @@ export default function ReservationsPage() {
                                 </tr>
                             ) : reservations.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className="px-5 py-16 text-center">
+                                    <td
+                                        colSpan={7}
+                                        className="px-5 py-16 text-center"
+                                    >
                                         <ClipboardList
                                             size={32}
                                             className="mx-auto text-slate-300"
@@ -550,10 +915,13 @@ export default function ReservationsPage() {
 
                                         <td className="px-5 py-4">
                                             <p className="text-sm font-medium text-slate-700">
-                                                {formatDate(reservation.reservation_date)}
+                                                {formatDate(
+                                                    reservation.reservation_date
+                                                )}
                                             </p>
                                             <p className="mt-1 text-xs text-slate-400">
-                                                {reservation.start_time} - {reservation.end_time}
+                                                {reservation.start_time} -{" "}
+                                                {reservation.end_time}
                                             </p>
                                         </td>
 
@@ -564,13 +932,20 @@ export default function ReservationsPage() {
                                         </td>
 
                                         <td className="px-5 py-4">
-                                            <StatusBadge status={reservation.status} />
+                                            <StatusBadge
+                                                status={reservation.status}
+                                            />
                                         </td>
 
                                         <td className="px-5 py-4">
                                             <div className="flex items-center justify-center gap-2">
                                                 <button
-                                                    onClick={() => openModal(reservation, "detail")}
+                                                    onClick={() =>
+                                                        openModal(
+                                                            reservation,
+                                                            "detail"
+                                                        )
+                                                    }
                                                     title="Lihat detail"
                                                     className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600"
                                                 >
@@ -581,7 +956,10 @@ export default function ReservationsPage() {
                                                     <>
                                                         <button
                                                             onClick={() =>
-                                                                openModal(reservation, "approve")
+                                                                openModal(
+                                                                    reservation,
+                                                                    "approve"
+                                                                )
                                                             }
                                                             title="Setujui"
                                                             className="rounded-lg border border-emerald-200 p-2 text-emerald-600 transition hover:bg-emerald-50"
@@ -591,7 +969,10 @@ export default function ReservationsPage() {
 
                                                         <button
                                                             onClick={() =>
-                                                                openModal(reservation, "reject")
+                                                                openModal(
+                                                                    reservation,
+                                                                    "reject"
+                                                                )
                                                             }
                                                             title="Tolak"
                                                             className="rounded-lg border border-red-200 p-2 text-red-600 transition hover:bg-red-50"
@@ -626,7 +1007,11 @@ export default function ReservationsPage() {
 
                         <div className="flex items-center gap-2">
                             <button
-                                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                                onClick={() =>
+                                    setPage((current) =>
+                                        Math.max(1, current - 1)
+                                    )
+                                }
                                 disabled={page <= 1 || loading}
                                 className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                             >
@@ -639,7 +1024,9 @@ export default function ReservationsPage() {
 
                             <button
                                 onClick={() =>
-                                    setPage((current) => Math.min(meta.last_page, current + 1))
+                                    setPage((current) =>
+                                        Math.min(meta.last_page, current + 1)
+                                    )
                                 }
                                 disabled={page >= meta.last_page || loading}
                                 className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
@@ -676,7 +1063,8 @@ export default function ReservationsPage() {
                                 Number(goToPage) > meta.last_page ||
                                 !Number.isInteger(Number(goToPage))
                             }
-                            className="rounded-lg bg-[#A3E635] px-4 py-2 text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C] disabled:cursor-not-allowed disabled:opacity-40"                        >
+                            className="rounded-lg bg-[#A3E635] px-4 py-2 text-sm font-semibold text-[#1E293B] transition hover:bg-[#95D52C] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
                             Cari
                         </button>
                     </div>
@@ -739,7 +1127,9 @@ export default function ReservationsPage() {
                                                 {selected.user?.email || "-"}
                                             </p>
                                             <p className="mt-1 text-xs text-slate-500">
-                                                {selected.user?.nim || selected.user?.nip || "-"}
+                                                {selected.user?.nim ||
+                                                    selected.user?.nip ||
+                                                    "-"}
                                             </p>
                                         </div>
 
@@ -755,40 +1145,57 @@ export default function ReservationsPage() {
                                                 {selected.room?.room_code || "-"}
                                             </p>
                                             <p className="mt-1 text-xs text-slate-500">
-                                                Kapasitas: {selected.room?.capacity ?? "-"} orang
+                                                Kapasitas:{" "}
+                                                {selected.room?.capacity ?? "-"}{" "}
+                                                orang
                                             </p>
                                         </div>
                                     </div>
 
                                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                         <div>
-                                            <p className="text-xs text-slate-400">Tanggal</p>
+                                            <p className="text-xs text-slate-400">
+                                                Tanggal
+                                            </p>
                                             <p className="mt-1 text-sm font-semibold text-slate-700">
-                                                {formatDate(selected.reservation_date)}
+                                                {formatDate(
+                                                    selected.reservation_date
+                                                )}
                                             </p>
                                         </div>
                                         <div>
-                                            <p className="text-xs text-slate-400">Waktu</p>
+                                            <p className="text-xs text-slate-400">
+                                                Waktu
+                                            </p>
                                             <p className="mt-1 text-sm font-semibold text-slate-700">
-                                                {selected.start_time} - {selected.end_time}
+                                                {selected.start_time} -{" "}
+                                                {selected.end_time}
                                             </p>
                                         </div>
                                         <div>
-                                            <p className="text-xs text-slate-400">Jumlah Peserta</p>
+                                            <p className="text-xs text-slate-400">
+                                                Jumlah Peserta
+                                            </p>
                                             <p className="mt-1 text-sm font-semibold text-slate-700">
                                                 {selected.participant_count} orang
                                             </p>
                                         </div>
                                         <div>
-                                            <p className="text-xs text-slate-400">Diajukan</p>
+                                            <p className="text-xs text-slate-400">
+                                                Diajukan
+                                            </p>
                                             <p className="mt-1 text-sm font-semibold text-slate-700">
-                                                {formatDateTime(selected.created_at)}
+                                                {formatDateTime(
+                                                    selected.created_at
+                                                )}
                                             </p>
                                         </div>
                                     </div>
 
                                     <div>
-                                        <p className="text-xs text-slate-400">Keperluan</p>
+                                        <p className="text-xs text-slate-400">
+                                            Keperluan
+                                        </p>
                                         <p className="mt-2 rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-700">
                                             {selected.purpose}
                                         </p>
@@ -796,7 +1203,9 @@ export default function ReservationsPage() {
 
                                     {selected.admin_notes && (
                                         <div>
-                                            <p className="text-xs text-slate-400">Catatan Admin</p>
+                                            <p className="text-xs text-slate-400">
+                                                Catatan Admin
+                                            </p>
                                             <p className="mt-2 rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
                                                 {selected.admin_notes}
                                             </p>
@@ -805,9 +1214,13 @@ export default function ReservationsPage() {
 
                                     {selected.reviewed_at && (
                                         <div>
-                                            <p className="text-xs text-slate-400">Waktu Ditinjau</p>
+                                            <p className="text-xs text-slate-400">
+                                                Waktu Ditinjau
+                                            </p>
                                             <p className="mt-1 text-sm text-slate-700">
-                                                {formatDateTime(selected.reviewed_at)}
+                                                {formatDateTime(
+                                                    selected.reviewed_at
+                                                )}
                                             </p>
                                         </div>
                                     )}
@@ -827,7 +1240,7 @@ export default function ReservationsPage() {
                                                 : "Apakah kamu yakin ingin menolak reservasi ini?"}
                                         </p>
                                         <p className="mt-1 text-xs opacity-80">
-                                            {selected.reservation_code} Â·{" "}
+                                            {selected.reservation_code} ·{" "}
                                             {selected.user?.name || "Pemohon"}
                                         </p>
                                     </div>
@@ -836,7 +1249,9 @@ export default function ReservationsPage() {
                                         <label className="mb-2 block text-sm font-semibold text-slate-700">
                                             Catatan Admin{" "}
                                             {modalType === "reject" && (
-                                                <span className="text-red-500">*</span>
+                                                <span className="text-red-500">
+                                                    *
+                                                </span>
                                             )}
                                             {modalType === "approve" && (
                                                 <span className="font-normal text-slate-400">
@@ -847,7 +1262,9 @@ export default function ReservationsPage() {
 
                                         <textarea
                                             value={adminNotes}
-                                            onChange={(e) => setAdminNotes(e.target.value)}
+                                            onChange={(e) =>
+                                                setAdminNotes(e.target.value)
+                                            }
                                             rows={4}
                                             maxLength={1000}
                                             placeholder={
@@ -879,7 +1296,8 @@ export default function ReservationsPage() {
                                     onClick={handleDecision}
                                     disabled={
                                         processing ||
-                                        (modalType === "reject" && !adminNotes.trim())
+                                        (modalType === "reject" &&
+                                            !adminNotes.trim())
                                     }
                                     className={`rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${
                                         modalType === "approve"
@@ -901,4 +1319,3 @@ export default function ReservationsPage() {
         </div>
     );
 }
-
