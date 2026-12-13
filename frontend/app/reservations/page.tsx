@@ -187,6 +187,28 @@ export default function ReservationsPage() {
     });
   };
 
+  // Periksa apakah waktu mulai reservasi sudah lewat.
+  const hasReservationStarted = (reservation: Reservation) => {
+    const [year, month, day] = reservation.reservation_date
+      .split("-")
+      .map(Number);
+
+    const [hours, minutes, seconds = 0] = reservation.start_time
+      .split(":")
+      .map(Number);
+
+    const startDateTime = new Date(
+      year,
+      month - 1,
+      day,
+      hours,
+      minutes,
+      seconds
+    );
+
+    return startDateTime.getTime() <= Date.now();
+  };
+
   return (
     <PublicLayout>
       <section className="min-h-screen bg-slate-50">
@@ -342,16 +364,34 @@ export default function ReservationsPage() {
                     {(reservation.status === "pending" ||
                       reservation.status === "approved") && (
                       <div className="mt-6 border-t border-slate-200 pt-5">
-                        <button
-                          type="button"
-                          onClick={() => handleCancel(reservation.id)}
-                          disabled={cancelLoading === reservation.id}
-                          className="rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          {cancelLoading === reservation.id
-                            ? "Membatalkan..."
-                            : "Batalkan Reservasi"}
-                        </button>
+                        {hasReservationStarted(reservation) ? (
+                          <div>
+                            <button
+                              type="button"
+                              disabled
+                              title="Waktu pembatalan telah berakhir"
+                              className="cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-5 py-3 text-sm font-semibold text-slate-400"
+                            >
+                              Waktu Pembatalan Berakhir
+                            </button>
+
+                            <p className="mt-2 text-xs text-slate-500">
+                              Reservasi tidak dapat dibatalkan karena waktu
+                              mulai reservasi sudah lewat.
+                            </p>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleCancel(reservation.id)}
+                            disabled={cancelLoading === reservation.id}
+                            className="rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {cancelLoading === reservation.id
+                              ? "Membatalkan..."
+                              : "Batalkan Reservasi"}
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>

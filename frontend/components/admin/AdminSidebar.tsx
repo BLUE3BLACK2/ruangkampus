@@ -94,7 +94,7 @@ export default function AdminSidebar() {
 
           <div className="hidden md:block">
             <p className="text-sm text-violet-100">Selamat datang,</p>
-            <p className="font-semibold text-white">Administrator</p>
+            <p className="font-semibold text-white">Pengelola Gedung</p>
           </div>
         </div>
       </div>

@@ -173,11 +173,11 @@ export default function DashboardClient() {
             <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#5B21B6] via-[#6D28D9] to-[#7C3AED] p-6 text-white shadow-md md:p-8">
                 <div className="relative z-10 max-w-xl">
                     <p className="mb-2 text-sm font-medium text-violet-100">
-                        Dashboard Administrasi
+                        Dashboard Pengelolaan
                     </p>
 
                     <h1 className="text-2xl font-bold md:text-3xl">
-                        Selamat Datang, Administrator!
+                        Selamat Datang, Pengelola Gedung!
                     </h1>
 
                     <p className="mt-3 text-sm leading-relaxed text-violet-50 md:text-base">
@@ -381,7 +381,7 @@ export default function DashboardClient() {
                         </div>
 
                         <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                            Informasi ruangan dan fasilitas dikelola melalui sistem administrasi.
+                            Informasi ruangan dan fasilitas dikelola melalui sistem RuangKuliah.
                         </p>
                     </div>
                 </div>
@@ -520,7 +520,7 @@ export default function DashboardClient() {
                                 Informasi Sistem
                             </h2>
                             <p className="mt-1 text-sm text-slate-500">
-                                Informasi platform administrasi.
+                                Informasi platform pengelolaan ruangan.
                             </p>
                         </div>
 
@@ -545,7 +545,7 @@ export default function DashboardClient() {
                         <div className="rounded-xl bg-slate-50 p-4">
                             <p className="text-xs text-slate-500">Hak Akses</p>
                             <p className="mt-2 font-semibold text-slate-800">
-                                Administrator
+                                Pengelola Gedung
                             </p>
                         </div>
                     </div>
